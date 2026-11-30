@@ -27,7 +27,7 @@ const HERO_ALT =
   "A male lion mid-roar standing over a lioness lying in the grass of an open savannah";
 
 const PAGE_URL = `${SITE_URL}/testimonials`;
-const PAGE_TITLE = "Guest Stories: Wildlife Photography Workshops";
+const PAGE_TITLE = "Guest Stories: Wildlife Photography Expeditions";
 const PAGE_DESCRIPTION =
   "What guests said after wildlife photography experiences with Asili Safaris in India and Africa. Six people or fewer, led by Tarang Hirani, teaching included.";
 const OG_IMAGE =
@@ -226,7 +226,7 @@ export default function TestimonialsPage({ testimonials, regions }: Props) {
                     </div>
                     {t.workshopHref && (
                       <Link href={t.workshopHref} className={ARROW_LINK}>
-                        View workshop
+                        View expedition
                         <Arrow />
                       </Link>
                     )}

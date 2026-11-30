@@ -9,4 +9,4 @@ metadata:
 
 **Why:** Owner decision (feat/testimonials, Oct 2026): real guest words only; self-serving Review/AggregateRating markup is ignored by Google and would imply proof PRODUCT.md disallows.
 
-**How to apply:** Don't flag the empty state, the temporary redirect, or the missing Review schema as problems. When entries are first published, check the redirect disappears, the sitemap is regenerated and committed with the data, and a link points to /testimonials from the destination pages. Related: [[project-head-defaults]], [[project-workshop-data-model]].
+**How to apply:** Don't flag the empty state, the temporary redirect, or the missing Review schema as problems. When entries are first published, check the redirect disappears, the sitemap is regenerated and committed with the data, and a link points to /testimonials from the destination pages. Related: [[project-head-defaults]], [[project-expedition-data-model]].

@@ -1,4 +1,4 @@
-// Guided CLI for adding a workshop destination to lib/destinations.json.
+// Guided CLI for adding an expedition destination to lib/destinations.json.
 // The entry renders at /destinations/<slug> through the shared template in
 // pages/destinations/[slug].tsx, and shows up in the nav, home page and
 // /destinations listing once it has an open or sold-out departure.
@@ -20,13 +20,13 @@ import * as fs from "fs/promises";
 import * as path from "path";
 import * as readline from "readline";
 import { stdin as input, stdout as output } from "process";
-import { COUNTRY_ORDER } from "../lib/workshops";
+import { COUNTRY_ORDER } from "../lib/expeditions";
 import type {
   Departure,
   DepartureStatus,
   Destination,
   DestinationPage,
-} from "../lib/workshops";
+} from "../lib/expeditions";
 import {
   researchDestination,
   writeCopy,
@@ -148,7 +148,7 @@ async function main() {
     const slugs = new Set(existing.map((d) => d.slug));
 
     console.log(
-      "Add a workshop destination. Every field below appears on the public page,",
+      "Add an expedition destination. Every field below appears on the public page,",
     );
     console.log(
       "so use real trip details. Paragraphs accept [link text](/path).\n",
@@ -163,7 +163,7 @@ async function main() {
       slugify(name),
     );
     const country = await askChoice(
-      "Country (number; add new ones to COUNTRY_ORDER in lib/workshops.ts first):",
+      "Country (number; add new ones to COUNTRY_ORDER in lib/expeditions.ts first):",
       COUNTRY_ORDER,
     );
 
@@ -396,7 +396,7 @@ async function main() {
       );
     }
     const metaLead = await askRequired(
-      'Meta description lead, ~100 chars, e.g. "A 4-day wildlife photography workshop in Panna, Madhya Pradesh, with 6 safaris and in-field guidance.":',
+      'Meta description lead, ~100 chars, e.g. "A 4-day wildlife photography expedition in Panna, Madhya Pradesh, with 6 safaris and in-field guidance.":',
       copy?.metaLead,
     );
     if (metaLead.length > 110)

@@ -1,4 +1,4 @@
-// Single source of truth for fixed-date workshops: a list of destinations
+// Single source of truth for fixed-date expeditions: a list of destinations
 // (data in lib/destinations.json, added via `yarn destination:add`), each
 // with its scheduled departures and detail-page copy. Drives the nav
 // dropdown, the home page cards, the /destinations listing, and each
@@ -193,7 +193,7 @@ export function homePageDestinations(): Destination[] {
 }
 
 // Active destinations grouped by country, in display order, skipping empty
-// countries. Drives the Workshops nav dropdown and the listing cards.
+// countries. Drives the Expeditions nav dropdown and the listing cards.
 export function destinationsByCountry(): {
   country: Country;
   items: Destination[];

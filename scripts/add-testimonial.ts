@@ -11,7 +11,7 @@ import * as fs from "fs/promises";
 import * as path from "path";
 import * as readline from "readline/promises";
 import { stdin as input, stdout as output } from "process";
-import { DESTINATIONS } from "../lib/workshops";
+import { DESTINATIONS } from "../lib/expeditions";
 
 const DATA_FILE = path.join(process.cwd(), "lib", "testimonials.json");
 const SAMPLE_FILE = path.join(process.cwd(), "lib", "testimonials.sample.json");
@@ -146,7 +146,7 @@ async function main() {
     const name = await askRequired("Guest name:");
     const place = await askRequired('Place, e.g. "Panna, MP" or "Tanzania":');
     const region = await askChoice("Region (number):", REGIONS);
-    const when = await askRequired('When, e.g. "January 2026 workshop":');
+    const when = await askRequired('When, e.g. "January 2026 expedition":');
     let year = "";
     for (;;) {
       year = await askRequired("Year (4 digits):");
@@ -163,23 +163,23 @@ async function main() {
     }
     const full = await askMultiline("Full testimonial:");
 
-    const workshopOptions = [
+    const expeditionOptions = [
       ...DESTINATIONS.map((d) => `/destinations/${d.slug}  (${d.name})`),
       "none",
       "custom path",
     ] as const;
-    const workshopPick = await askChoice(
-      "Link to a workshop page?",
-      workshopOptions,
+    const expeditionPick = await askChoice(
+      "Link to an expedition page?",
+      expeditionOptions,
       "none",
     );
     let workshopHref: string | undefined;
-    if (workshopPick === "custom path") {
+    if (expeditionPick === "custom path") {
       const custom = await ask("Path (must start with /):");
       if (custom.startsWith("/")) workshopHref = custom;
       else console.log("  Ignored: path must start with /.");
-    } else if (workshopPick !== "none") {
-      workshopHref = workshopPick.split("  ")[0];
+    } else if (expeditionPick !== "none") {
+      workshopHref = expeditionPick.split("  ")[0];
     }
 
     let photo: string | undefined;

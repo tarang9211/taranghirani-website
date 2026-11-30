@@ -63,7 +63,7 @@ export default async function handler(
     typeof req.body?.type === "string" ? req.body.type.trim() : "";
   const source =
     typeof req.body?.source === "string" ? req.body.source.trim() : "";
-  // Fixed enquiry subject (e.g. a specific workshop). When present it both
+  // Fixed enquiry subject (e.g. a specific expedition). When present it both
   // becomes the email subject line and is recorded in the notification body.
   const subjectField =
     typeof req.body?.subject === "string" ? req.body.subject.trim() : "";

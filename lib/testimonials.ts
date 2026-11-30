@@ -22,7 +22,7 @@ export interface Testimonial {
   // "Panna, MP"
   place: string;
   region: Region;
-  // "January 2026 workshop"
+  // "January 2026 expedition"
   when: string;
   // Shown on home cards as "PLACE · YEAR"
   year: string;
@@ -32,7 +32,7 @@ export interface Testimonial {
   short: string;
   // Full testimonial.
   full: string;
-  // Matching workshop page, e.g. "/destinations/panna". Omit to show no link.
+  // Matching expedition page, e.g. "/destinations/panna". Omit to show no link.
   workshopHref?: string;
   // Picks the (up to) 3 shown on the home page.
   featured?: boolean;

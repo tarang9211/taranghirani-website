@@ -42,9 +42,13 @@ pages/
 
 ### Destinations
 
-- Data lives in `lib/destinations.json`, typed and read through `lib/workshops.ts`. Every entry renders at `/destinations/<slug>` via the shared template `pages/destinations/[slug].tsx`.
+- Data lives in `lib/destinations.json`, typed and read through `lib/expeditions.ts`. Every entry renders at `/destinations/<slug>` via the shared template `pages/destinations/[slug].tsx`.
 - Add a destination with `yarn destination:add` (guided prompts). Real trip details only. New dates for an existing destination: edit its `departures` directly; retire a trip with `"status": "expired"`.
 - After adding run `yarn build` and commit the regenerated `public/sitemap*.xml` with the data file.
+
+### Shell Commands
+
+- Don't use brace expansion (`{a,b}`) in Bash commands; write each path out in full (e.g. `cat components/Navbar.tsx components/Footer.tsx`). Brace commands can't be statically analyzed, so `permissions.blockReadsOutsideWorkingDirectories` turns every one into a permission prompt.
 
 ### Non Negotiables
 

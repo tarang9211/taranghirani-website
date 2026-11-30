@@ -1,6 +1,6 @@
 # taranghirani.com
 
-Personal site and workshop pages for Tarang Hirani, wildlife photographer. Next.js 16 (Pages Router), Tailwind, Cloudinary, deployed on Vercel. See `ARCHITECTURE.md` for infrastructure and `docs/DESIGN.md` for the design system.
+Personal site and expedition pages for Tarang Hirani, wildlife photographer. Next.js 16 (Pages Router), Tailwind, Cloudinary, deployed on Vercel. See `ARCHITECTURE.md` for infrastructure and `docs/DESIGN.md` for the design system.
 
 ## Running locally
 
@@ -32,11 +32,11 @@ The command asks for each field and appends the entry to `lib/testimonials.json`
 | Guest name | As they want it shown, e.g. `Priya Mehta` |
 | Place | Where the trip was, e.g. `Panna, MP` or `Tanzania` |
 | Region | `India` or `Africa`, used by the page filter |
-| When | Shown under the name, e.g. `January 2026 workshop` |
+| When | Shown under the name, e.g. `January 2026 expedition` |
 | Year | Four digits, shown on the home card and used to sort newest first |
 | Pull quote | One or two sentences, ideally under 200 characters. Shown on the home card and as the large quote on the page |
 | Full testimonial | The complete text. Paste or type it, then press Enter on an empty line to finish |
-| Workshop link | Pick a destination page from the list, or `none` |
+| Expedition link | Pick a destination page from the list, or `none` |
 | Photo URL | Optional. A `https://res.cloudinary.com/...` URL of the guest's photo, or Enter to skip (no placeholder is shown without one) |
 | Feature on the home page | `y` to include it in the home block. The three most recent featured entries are shown; if none are featured, the three most recent published ones are used |
 | Publish now | `n` keeps the entry in the file but hides it everywhere |
