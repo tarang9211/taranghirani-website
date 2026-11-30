@@ -25,8 +25,8 @@ import {
   visibleDepartures,
   formatDateRange,
   formatDateRangeLong,
-} from "../../lib/workshops";
-import type { Departure, Destination } from "../../lib/workshops";
+} from "../../lib/expeditions";
+import type { Departure, Destination } from "../../lib/expeditions";
 
 // Every destination gets a page, even with no visible departures: it falls
 // back to the "No upcoming dates" state rather than a 404.
@@ -90,7 +90,7 @@ function ClaimButton({ className }: { className: string }) {
   );
 }
 
-export default function DestinationWorkshopPage({
+export default function DestinationExpeditionPage({
   dest,
 }: {
   dest: Destination;
@@ -108,7 +108,7 @@ export default function DestinationWorkshopPage({
 
   const pageUrl = `${SITE_URL}/destinations/${dest.slug}`;
   // Full region name in title + h1: searchers type "Madhya Pradesh", not "MP".
-  const pageTitle = `Wildlife Photography Workshop in ${page.fullLocation}`;
+  const pageTitle = `Wildlife Photography Expedition in ${page.fullLocation}`;
   // Snippet lists only the next bookable date — sold-out departures stay out
   // of the SERP, and the string stays under ~155 chars as departures
   // accumulate.
@@ -122,20 +122,20 @@ export default function DestinationWorkshopPage({
   // Carries through to the enquiry notification so it's clearly a lead for
   // this destination and a specific departure.
   const subjectFor = (dep: Departure) =>
-    `${name} Wildlife Photography Workshop, ${formatDateRange(dep)}` +
+    `${name} Wildlife Photography Expedition, ${formatDateRange(dep)}` +
     (dep.status === "sold-out" ? " (waitlist)" : "");
   const messageFor = (dep: Departure) =>
     dep.status === "sold-out"
-      ? `Hi Tarang, the ${name} wildlife photography workshop (${formatDateRange(dep)}) is sold out. Please add me to the waitlist.`
-      : `Hi Tarang, I'd like to enquire about the ${name} wildlife photography workshop (${formatDateRange(dep)}). Please share availability and next steps.`;
+      ? `Hi Tarang, the ${name} wildlife photography expedition (${formatDateRange(dep)}) is sold out. Please add me to the waitlist.`
+      : `Hi Tarang, I'd like to enquire about the ${name} wildlife photography expedition (${formatDateRange(dep)}). Please share availability and next steps.`;
   const whatsappHref =
     `${WHATSAPP_URL}?text=` +
     encodeURIComponent(
       enquiry
         ? enquiry.status === "sold-out"
-          ? `Please add me to the waitlist for the ${name} workshop (${formatDateRange(enquiry)})`
-          : `I'm interested in the ${name} workshop (${formatDateRange(enquiry)})`
-        : `I'm interested in the ${name} workshop`,
+          ? `Please add me to the waitlist for the ${name} expedition (${formatDateRange(enquiry)})`
+          : `I'm interested in the ${name} expedition (${formatDateRange(enquiry)})`
+        : `I'm interested in the ${name} expedition`,
     );
 
   const { event } = page;
@@ -146,7 +146,7 @@ export default function DestinationWorkshopPage({
     "@context": "https://schema.org",
     "@type": "Event",
     "@id": `${pageUrl}#${dep.id}`,
-    name: `Wildlife Photography Workshop in ${name} (${formatDateRange(dep)})`,
+    name: `Wildlife Photography Expedition in ${name} (${formatDateRange(dep)})`,
     description: dep.seasonNote ?? pageDescription,
     startDate: `${dep.startDate}T${event.startTime}`,
     endDate: `${dep.endDate}T${event.endTime}`,
@@ -195,7 +195,7 @@ export default function DestinationWorkshopPage({
       {
         "@type": "ListItem",
         position: 1,
-        name: "Workshops",
+        name: "Expeditions",
         item: `${SITE_URL}/destinations`,
       },
       {
@@ -252,10 +252,10 @@ export default function DestinationWorkshopPage({
             <div className="w-full px-6 pb-12 md:px-12 md:pb-16 lg:px-20">
               <div className="max-w-3xl">
                 <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.3em] text-sage">
-                  A field workshop
+                  A field expedition
                 </p>
                 <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight text-white md:text-5xl lg:text-6xl">
-                  Wildlife Photography Workshop in {page.fullLocation}
+                  Wildlife Photography Expedition in {page.fullLocation}
                 </h1>
                 <p className="mt-5 max-w-2xl text-base leading-[1.7] text-white/85 md:text-lg">
                   {page.heroLine}
@@ -547,7 +547,7 @@ export default function DestinationWorkshopPage({
                 Claim your spot
               </p>
               <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight text-charcoal md:text-4xl lg:text-5xl">
-                Enquire about this workshop.
+                Enquire about this expedition.
               </h2>
               <p className="mt-6 text-base leading-[1.8] text-smoke md:text-lg">
                 Seats are limited and offered on a first-come, first-served
@@ -568,12 +568,12 @@ export default function DestinationWorkshopPage({
                 subject={
                   enquiry
                     ? subjectFor(enquiry)
-                    : `${name} Wildlife Photography Workshop`
+                    : `${name} Wildlife Photography Expedition`
                 }
                 defaultMessage={
                   enquiry
                     ? messageFor(enquiry)
-                    : `Hi Tarang, I'd like to enquire about the next ${name} wildlife photography workshop. Please share upcoming dates and next steps.`
+                    : `Hi Tarang, I'd like to enquire about the next ${name} wildlife photography expedition. Please share upcoming dates and next steps.`
                 }
               />
             </div>
@@ -594,7 +594,7 @@ export default function DestinationWorkshopPage({
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Chat on WhatsApp at ${PHONE_NUMBER_DISPLAY} about the ${name} workshop`}
+                  aria-label={`Chat on WhatsApp at ${PHONE_NUMBER_DISPLAY} about the ${name} expedition`}
                   className="group inline-flex items-center gap-2 text-xs text-smoke transition-colors duration-300 hover:text-sage md:text-sm"
                 >
                   <MessageCircle size={14} strokeWidth={1.5} />

@@ -2,7 +2,7 @@ import PageMeta from "../components/PageMeta";
 import Hero from "../components/Hero";
 import ImageCarousel from "../components/ImageCarousel";
 import SafariOffering from "../components/SafariOffering";
-import UpcomingWorkshops from "../components/UpcomingWorkshops";
+import UpcomingExpeditions from "../components/UpcomingExpeditions";
 import AboutMe from "../components/AboutMe";
 import Testimonials from "../components/Testimonials";
 
@@ -60,7 +60,7 @@ const JSON_LD = [
       "Wildlife photography",
       "Wildlife safaris",
       "Tiger photography",
-      "Photography workshops",
+      "Photography expeditions",
     ],
     founder: FOUNDER_JSON_LD,
   },
@@ -113,7 +113,7 @@ export default function Home({
       />
       <ImageCarousel images={carouselImages} />
       <AboutMe />
-      <UpcomingWorkshops theme="dark" showViewAll concise />
+      <UpcomingExpeditions theme="dark" showViewAll concise />
       <Testimonials items={testimonials} />
       <SafariOffering />
     </div>

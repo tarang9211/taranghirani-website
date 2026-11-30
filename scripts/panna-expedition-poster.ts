@@ -435,7 +435,7 @@ async function main() {
     today,
   );
   await fs.mkdir(dir, { recursive: true });
-  const outputPath = path.join(dir, "panna-workshop-poster.jpg");
+  const outputPath = path.join(dir, "panna-expedition-poster.jpg");
   await fs.writeFile(outputPath, finalBuffer);
   console.log(`\n  ✓ ${outputPath}`);
 }

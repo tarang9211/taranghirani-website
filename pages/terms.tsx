@@ -2,7 +2,7 @@ import PageMeta from "../components/PageMeta";
 
 const PAGE_TITLE = "Terms and Conditions";
 const DESCRIPTION =
-  "Booking, payment, cancellation and participation terms for Asili Safaris wildlife photography trips and workshops led by Tarang Hirani.";
+  "Booking, payment, cancellation and participation terms for Asili Safaris wildlife photography trips and expeditions led by Tarang Hirani.";
 
 // Wording supplied by Tarang; reproduce verbatim, never edit or paraphrase.
 type Block =
@@ -21,7 +21,7 @@ const SECTIONS: { id: string; heading: string; blocks: Block[] }[] = [
         p: 'Asili Safaris ("we", "us", "our") is a wildlife photography tour business. Asili Safaris is a sole proprietorship. Tarang Hirani is the owner. We operate from Pune, Maharashtra, India.',
       },
       {
-        p: "These terms apply to all trips, workshops and services that you book with us. They apply to bookings on asilisafaris.in, by email, by phone and by message.",
+        p: "These terms apply to all trips, expeditions and services that you book with us. They apply to bookings on asilisafaris.in, by email, by phone and by message.",
       },
       { p: "When you book or pay, you agree to these terms." },
       {

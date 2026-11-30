@@ -83,7 +83,7 @@ and culture). Use reliable sources: the park authority, government, IUCN,
 scientific papers, respected news. Do not guess. If you cannot confirm a fact,
 leave it out.
 
-Then fill the fields for a wildlife photography workshop page:
+Then fill the fields for a wildlife photography expedition page:
 - findings: short factual notes, 3 to 6 each for flora, fauna, history.
 - sources: the URLs you used.
 - location: short form for cards, e.g. "Panna, MP".
@@ -98,7 +98,7 @@ Do not write in the first person.
 `;
 
 const copyPrompt = (input: unknown) => `
-Write the page copy for a wildlife photography workshop by Tarang Hirani, a
+Write the page copy for a wildlife photography expedition by Tarang Hirani, a
 wildlife photographer. The JSON below has the trip details Tarang entered
 ("trip"), place research ("research", may be missing), and copy from other
 destination pages ("toneExamples").
@@ -114,11 +114,11 @@ examples where they differ.
 Fields:
 - metaLead: the search result description, 110 characters or fewer. Name the
   trip length, the place and the main draw, e.g. "A 4-day wildlife photography
-  workshop in Panna, Madhya Pradesh, with 6 safaris and in-field guidance."
+  expedition in Panna, Madhya Pradesh, with 6 safaris and in-field guidance."
 - heroLine: short facts joined with " · ", e.g. "3 nights / 4 days · 6
   safaris · Limited seats · Price on enquiry (twin sharing)". Take it from the
   trip summary and price.
-- intro: 2 paragraphs. What the workshop is, who it is for, how it helps a
+- intro: 2 paragraphs. What the expedition is, who it is for, how it helps a
   beginner make better photographs.
 - why: 2 paragraphs about the place: landscape, flora, fauna, history, and
   why the season of the departures is good for photographs. Name months or

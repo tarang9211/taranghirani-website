@@ -8,13 +8,13 @@ export default function SafariOffering() {
       <div className="mx-auto max-w-3xl px-6 md:px-12 text-center">
         <FadeIn>
           <p className="text-xs font-medium uppercase tracking-eyebrow text-sage">
-            How Workshops Run
+            How Expeditions Run
           </p>
           <h2 className="mt-6 font-display text-2xl md:text-3xl lg:text-4xl font-semibold text-white tracking-tight">
             Curated Wildlife Safaris
           </h2>
           <p className="mt-8 text-base md:text-lg leading-relaxed text-white/80">
-            Every workshop runs as a photography-first safari across India and
+            Every expedition runs as a photography-first safari across India and
             Africa. Experienced guides, comfortable stays, and personal guidance
             to help you get frames you&apos;re proud of. Not aimless wandering
             in jeeps.

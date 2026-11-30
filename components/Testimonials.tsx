@@ -7,7 +7,7 @@ import type { Testimonial } from "../lib/testimonials";
 // Home-page teaser: up to three guest quotes linking into /testimonials.
 // `items` comes from featuredTestimonials(3) in the page's getStaticProps so
 // the data module stays server-side. Renders nothing at all when there are
-// none, so "Upcoming workshops" flows straight into "How Workshops Run".
+// none, so "Upcoming expeditions" flows straight into "How Expeditions Run".
 export default function Testimonials({ items }: { items: Testimonial[] }) {
   if (!items || items.length === 0) return null;
 

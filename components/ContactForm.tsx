@@ -88,7 +88,7 @@ export default function ContactForm({
   source?: Source;
   theme?: Theme;
   // When set, the enquiry is pinned to a fixed subject (e.g. a specific
-  // workshop): a hidden field carries it to the API and the freeform
+  // expedition): a hidden field carries it to the API and the freeform
   // "What's this about?" selector is hidden since the subject supersedes it.
   subject?: string;
   // Pre-populates the (still editable) message textarea.
@@ -198,7 +198,7 @@ export default function ContactForm({
         setCountryCode("+91");
 
         // Meta Pixel conversion event — fires only on a genuine submission
-        // (not the honeypot path above). Segments contact vs workshop leads.
+        // (not the honeypot path above). Segments contact vs expedition leads.
         if (typeof window !== "undefined" && window.fbq) {
           window.fbq("track", "Lead", {
             content_category: source,
@@ -243,7 +243,7 @@ export default function ContactForm({
 
   return (
     <form onSubmit={handleSubmit} className="w-full" noValidate>
-      {/* Fixed subject for this enquiry (e.g. a specific workshop) */}
+      {/* Fixed subject for this enquiry (e.g. a specific expedition) */}
       {subject && <input type="hidden" name="subject" value={subject} />}
 
       {/* Honeypot — visually hidden but available to bots */}
@@ -426,7 +426,7 @@ export default function ContactForm({
                 Select one (optional)
               </option>
               <option value="Workshop" className={optionClass}>
-                Workshop
+                Expedition
               </option>
               <option value="Safari" className={optionClass}>
                 Safari

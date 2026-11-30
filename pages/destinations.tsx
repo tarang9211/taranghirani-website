@@ -3,7 +3,7 @@ import Image from "next/image";
 import FadeIn from "../components/FadeIn";
 import ContactLinks from "../components/ContactLinks";
 import ContactForm from "../components/ContactForm";
-import UpcomingWorkshops from "../components/UpcomingWorkshops";
+import UpcomingExpeditions from "../components/UpcomingExpeditions";
 import { ORGANIZATION_REF, SITE_URL } from "../lib/constants";
 
 const CLOUDINARY_BASE =
@@ -18,7 +18,7 @@ const IMG = {
 };
 
 const PAGE_URL = `${SITE_URL}/destinations`;
-const PAGE_TITLE = "Wildlife Photography Safaris and Workshops";
+const PAGE_TITLE = "Wildlife Photography Safaris and Expeditions";
 const PAGE_DESCRIPTION =
   "Days in the field with a working photographer and expedition leader. India and Africa. Small groups and one to one.";
 const OG_IMAGE =
@@ -27,8 +27,8 @@ const OG_IMAGE =
 const JSON_LD = {
   "@context": "https://schema.org",
   "@type": "Service",
-  name: "Wildlife Photography Workshops",
-  serviceType: "Wildlife photography workshop",
+  name: "Wildlife Photography Expeditions",
+  serviceType: "Wildlife photography expedition",
   provider: ORGANIZATION_REF,
   areaServed: [
     { "@type": "Place", name: "Tadoba, India" },
@@ -72,7 +72,7 @@ const DAY = [
   },
 ];
 
-export default function WorkshopsPage() {
+export default function ExpeditionsPage() {
   return (
     <>
       <PageMeta
@@ -92,7 +92,7 @@ export default function WorkshopsPage() {
           <Image
             priority
             src={IMG.hero}
-            alt="Wildlife scene at dawn, photographed during a field workshop session"
+            alt="Wildlife scene at dawn, photographed during a field expedition"
             fill
             sizes="100vw"
             className="animate-slow-zoom object-cover object-[30%_center] md:object-center"
@@ -113,7 +113,7 @@ export default function WorkshopsPage() {
                   one to one.
                 </p>
                 <a
-                  href="#workshops"
+                  href="#expeditions"
                   className="group mt-10 inline-flex items-center gap-3 border-b border-white/40 pb-1 text-[11px] font-medium uppercase tracking-[0.25em] text-white transition-colors duration-500 hover:border-sage hover:text-sage focus-visible:border-sage focus-visible:text-sage focus-visible:outline-none md:mt-12"
                 >
                   See upcoming dates
@@ -160,7 +160,7 @@ export default function WorkshopsPage() {
           <FadeIn>
             <div className="mb-20 text-center md:mb-28">
               <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-bark">
-                A day on a workshop
+                A day on an expedition
               </p>
               <h2 className="mt-6 font-display text-3xl font-semibold tracking-tight text-charcoal md:text-5xl lg:text-6xl">
                 The rhythm of a day.
@@ -359,7 +359,7 @@ export default function WorkshopsPage() {
                     a frame did, or did not, work.
                   </p>
                   <p>
-                    These workshops are the part of my practice I enjoy
+                    These expeditions are the part of my practice I enjoy
                     most.
                   </p>
                 </div>
@@ -393,8 +393,8 @@ export default function WorkshopsPage() {
         </div>
       </section>
 
-      {/* UPCOMING WORKSHOPS */}
-      <UpcomingWorkshops theme="light" />
+      {/* UPCOMING EXPEDITIONS */}
+      <UpcomingExpeditions theme="light" />
 
       {/* BEGIN */}
       <section

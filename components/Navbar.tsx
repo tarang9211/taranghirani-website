@@ -3,12 +3,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/router";
 import { Menu, X, ChevronDown } from "lucide-react";
-import { destinationsByCountry } from "../lib/workshops";
+import { destinationsByCountry } from "../lib/expeditions";
 import { SITE_NAME } from "../lib/constants";
 
 const navItems = [
   { href: "/", label: "Home" },
-  { href: "/destinations", label: "Workshops" },
+  { href: "/destinations", label: "Expeditions" },
   { href: "/gallery", label: "Gallery" },
   // Only once at least one guest story is published. The flag is inlined at
   // build time from lib/testimonials.json (see next.config.js) so the quotes
@@ -19,7 +19,7 @@ const navItems = [
   { href: "/blog", label: "Field Notes" },
 ];
 
-const workshopGroups = destinationsByCountry();
+const expeditionGroups = destinationsByCountry();
 
 // Promoted to a CTA pill. Swap to the /destinations item to drive the funnel top instead.
 const ctaItem = { href: "/contact", label: "Contact" };
@@ -130,7 +130,7 @@ const Navbar: React.FC = () => {
         {/* Desktop links */}
         <div className="hidden md:flex items-center space-x-8">
           {navItems.map(({ href, label }) =>
-            href === "/destinations" && workshopGroups.length > 0 ? (
+            href === "/destinations" && expeditionGroups.length > 0 ? (
               <div key={href} className="group relative">
                 <Link
                   href={href}
@@ -150,7 +150,7 @@ const Navbar: React.FC = () => {
                 {/* Dropdown panel — revealed on hover or keyboard focus */}
                 <div className="invisible absolute left-1/2 top-full z-50 w-72 -translate-x-1/2 pt-4 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                   <div className="overflow-hidden rounded-lg border border-charcoal/10 bg-white/95 p-2 shadow-lg backdrop-blur-md">
-                    {workshopGroups.map((group) => (
+                    {expeditionGroups.map((group) => (
                       <div key={group.country} className="mt-1">
                         <p className="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-eyebrow text-sage">
                           {group.country}
@@ -232,7 +232,7 @@ const Navbar: React.FC = () => {
                   {label}
                 </Link>
                 {href === "/destinations" &&
-                  workshopGroups.flatMap((group) =>
+                  expeditionGroups.flatMap((group) =>
                     group.items.map((d) => (
                       <Link
                         key={d.slug}

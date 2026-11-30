@@ -6,11 +6,11 @@ import {
   activeDestinations,
   homePageDestinations,
   visibleDepartures,
-} from "../lib/workshops";
+} from "../lib/expeditions";
 
 type Theme = "dark" | "light";
 
-export default function UpcomingWorkshops({
+export default function UpcomingExpeditions({
   theme = "light",
   showViewAll = false,
   concise = false,
@@ -40,19 +40,19 @@ export default function UpcomingWorkshops({
 
   return (
     <section
-      id="workshops"
+      id="expeditions"
       className={`scroll-mt-16 ${isDark ? "bg-charcoal" : "bg-paper"} py-24 md:py-32`}
     >
       <div className="mx-auto max-w-5xl px-6 md:px-12 lg:px-20">
         <FadeIn>
           <div className="mb-14 text-center md:mb-20">
             <p className={`text-xs font-medium uppercase tracking-eyebrow ${eyebrowColor}`}>
-              Upcoming workshops
+              Upcoming expeditions
             </p>
             <h2
               className={`mt-6 font-display text-3xl font-semibold tracking-tight md:text-4xl lg:text-5xl ${titleColor}`}
             >
-              Join a Fixed-Date Workshop
+              Join a Fixed-Date Expedition
             </h2>
           </div>
         </FadeIn>
@@ -76,9 +76,9 @@ export default function UpcomingWorkshops({
                 <div className="p-8 md:p-12 lg:p-14">
                   <p className={`text-xs font-medium uppercase tracking-eyebrow ${eyebrowColor}`}>
                     {concise
-                      ? // Keep "workshop" on the card even in the price-free
+                      ? // Keep "expedition" on the card even in the price-free
                         // home-page variant.
-                        "Wildlife Photography Workshop"
+                        "Wildlife Photography Expedition"
                       : dest.location}
                   </p>
                   <h3
@@ -86,7 +86,7 @@ export default function UpcomingWorkshops({
                   >
                     {concise
                       ? dest.location
-                      : `Wildlife Photography Workshop in ${dest.name}`}
+                      : `Wildlife Photography Expedition in ${dest.name}`}
                   </h3>
                   <p className={`mt-4 text-base md:text-lg ${dateColor}`}>
                     {(() => {
@@ -102,7 +102,7 @@ export default function UpcomingWorkshops({
                   <span
                     className={`mt-8 inline-flex items-center gap-3 border-b pb-1 text-xs font-medium uppercase tracking-cta transition-colors duration-300 ${ctaColor}`}
                   >
-                    View workshop
+                    View expedition
                     <span
                       aria-hidden
                       className="inline-block transition-transform duration-300 group-hover:translate-x-1"
@@ -127,7 +127,7 @@ export default function UpcomingWorkshops({
                     : "text-smoke hover:text-sage"
                 }`}
               >
-                All workshops &amp; how they run
+                All expeditions &amp; how they run
                 <span
                   aria-hidden
                   className="inline-block transition-transform duration-300 group-hover:translate-x-1"
