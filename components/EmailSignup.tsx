@@ -9,7 +9,7 @@ interface EmailSignupProps {
   theme?: "dark" | "light";
 }
 
-function useSubscribe() {
+export function useSubscribe() {
   const [status, setStatus] = useState<Status>("idle");
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 

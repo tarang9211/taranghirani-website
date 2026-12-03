@@ -11,5 +11,10 @@ module.exports = {
   generateRobotsTxt: false,
   outDir: "public",
   // /terms is noindex, so keep it out of the sitemap too.
-  exclude: ["/terms", ...(hasTestimonials ? [] : ["/testimonials"])],
+  // /home-v2 is the redesigned home page, only ever served at "/" (proxy.ts).
+  exclude: [
+    "/terms",
+    "/home-v2",
+    ...(hasTestimonials ? [] : ["/testimonials"]),
+  ],
 };

@@ -4,6 +4,7 @@ import { Playfair_Display, Source_Sans_3 } from "next/font/google";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import FloatingWhatsApp from "./FloatingWhatsApp";
+import { isHomeRoute } from "../lib/flags";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -25,7 +26,7 @@ interface LayoutProps {
 
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { pathname } = useRouter();
-  const isHome = pathname === "/";
+  const isHome = isHomeRoute(pathname);
   const isGallery = pathname === "/gallery";
   const isBlog = pathname.startsWith("/blog");
   const isContact = pathname === "/contact";
