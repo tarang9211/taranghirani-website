@@ -4,7 +4,7 @@ import { WHATSAPP_URL } from "../lib/constants";
 
 type Status = "idle" | "loading" | "success" | "error";
 
-type Source = "contact" | "workshops";
+type Source = "contact" | "workshops" | "home";
 
 type Theme = "dark" | "light";
 
@@ -73,7 +73,7 @@ function validate(fields: {
   if (!fields.message) {
     errors.message = "Please add a short message.";
   } else if (fields.message.length < 4) {
-    errors.message = "Tell me a little more — at least a few characters.";
+    errors.message = "Please share a little more detail.";
   }
 
   return errors;
@@ -228,14 +228,14 @@ export default function ContactForm({
             isLight ? "text-charcoal" : "text-parchment"
           }`}
         >
-          Thanks — I&apos;ll be in touch.
+          Thank you. We&apos;ll be in touch.
         </h3>
         <p
           className={`mt-4 text-sm md:text-base ${
             isLight ? "text-smoke" : "text-white/50"
           }`}
         >
-          I read every message and reply within 48 hours.
+          Every message is read personally and answered within 48 hours.
         </p>
       </div>
     );
@@ -371,7 +371,7 @@ export default function ContactForm({
                 input.value = lastPhone.current;
                 setErrors((prev) => ({
                   ...prev,
-                  phone: "A phone number cannot have more than 15 digits.",
+                  phone: "Please use 15 digits or fewer.",
                 }));
                 return;
               }
@@ -425,11 +425,14 @@ export default function ContactForm({
               <option value="" className={optionClass}>
                 Select one (optional)
               </option>
-              <option value="Workshop" className={optionClass}>
-                Expedition
+              <option value="Scheduled expedition" className={optionClass}>
+                Scheduled expedition
               </option>
-              <option value="Safari" className={optionClass}>
-                Safari
+              <option value="Tailor-made safari" className={optionClass}>
+                Tailor-made safari
+              </option>
+              <option value="Prints & photography" className={optionClass}>
+                Prints &amp; photography
               </option>
               <option value="Other" className={optionClass}>
                 Other
@@ -455,7 +458,7 @@ export default function ContactForm({
           rows={5}
           disabled={status === "loading"}
           defaultValue={defaultMessage}
-          placeholder="Tell me what you'd like to learn, where you'd like to go, or what you're hoping to make."
+          placeholder="Where would you like to go, when, and what do you hope to see?"
           aria-invalid={!!errors.message}
           aria-describedby={
             errors.message ? "contact-message-error" : undefined
@@ -488,7 +491,7 @@ export default function ContactForm({
               rel="noopener noreferrer"
               className="underline hover:text-sage transition-colors"
             >
-              Or message me on WhatsApp.
+              Or message us on WhatsApp.
             </a>
           </p>
         )}

@@ -18,7 +18,7 @@ The framework and runtime stack used to build the site.
 ## Domain
 
 - **Canonical domain:** `www.asilisafaris.in` (since November 2026). `taranghirani.com`, `www.taranghirani.com` and the bare `asilisafaris.in` all 308-redirect to it page for page. The redirects live in `next.config.js` (host-based) and are mirrored in Vercel → Project → Settings → Domains. Keep `taranghirani.com` on the Vercel project and keep renewing it: old links and Google's index still point there.
-- **Email on asilisafaris.in:** Google Workspace (MX `smtp.google.com`). `tarang@asilisafaris.in` is the public address.
+- **Email on asilisafaris.in:** Google Workspace (MX `smtp.google.com`). `enquiries@asilisafaris.in` is the public address and receives contact-form enquiries.
 - **Registrar:** Squarespace Domains for both domains. `asilisafaris.in` expires 2027-08-08.
 - **DNS:** Managed at **Squarespace**, not Vercel (checked November 2026). `taranghirani.com` uses Squarespace's Google-era nameservers (`ns-cloud-a*.googledomains.com`) and `asilisafaris.in` uses `nsb*.squarespacedns.com`. Each domain has its apex `A` record and its `www` `CNAME` pointing at Vercel. Vercel only serves the site and does the redirects. It doesn't hold the DNS.
 - **Practical implication:** for anything DNS-related (email auth, subdomains, verification records), go to **Squarespace → Domains → (domain) → DNS**. Don't delete the `taranghirani.com` A/CNAME records: the redirects to `www.asilisafaris.in` need that domain to keep reaching Vercel.

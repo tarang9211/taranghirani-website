@@ -4,7 +4,7 @@ import { recordEnquiryInNotion } from "../../lib/notion";
 import { subscribeToNewsletter } from "../../lib/kit";
 import { parseMobile } from "../../lib/phone";
 
-const TO_ADDRESSES = ["tarang@asilisafaris.in", "tarang9211@gmail.com"];
+const TO_ADDRESSES = ["enquiries@asilisafaris.in"];
 const FROM_ADDRESS =
   process.env.CONTACT_FROM_ADDRESS ||
   "Asili Safaris <onboarding@resend.dev>";
