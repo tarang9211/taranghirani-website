@@ -18,7 +18,7 @@ What this means:
 - **Google already knows the brand from your Business Profile and Instagram.** It just doesn't connect the brand to the website. To Google, the website still belongs to "Tarang Hirani | Wildlife Photographer", because it hasn't recrawled the pages since the rebrand.
 - **Another business called "Asili Safaris" owns `asilisafaris.com`.** It's in Tanzania and ranks #1 for the bare name. You can't take the bare name from them in 30 days. "Asili Safaris India" and "Asili Safaris Pune" are where you can win first.
 - **The Business Profile and the website point at each other's opposites.** The profile's website button goes to `asilisafaris.in`. That address redirects (307) to `www.asilisafaris.in`, which tells Google (through its canonical tag) that the real page is `taranghirani.com`. So the brand's own profile points at a domain that says it isn't the brand's.
-- **The Facebook page has different contact details.** Google shows it with **+91 90700 37045** and **safaris@taranghirani.com**. The site and Business Profile use **+91 91753 47045** and tarang@asilisafaris.in. Mismatched contact details weaken the profile.
+- **The Facebook page has different contact details.** Google shows it with **+91 90700 37045** and **safaris@taranghirani.com**. The site and Business Profile use **+91 91753 47045** and enquiries@asilisafaris.in. Mismatched contact details weaken the profile.
 - **The trip searches are winnable.** For "Panna tiger reserve photography workshop" and "Kanha wildlife photography workshop 2027", the results are small operators like DCP Expeditions, Alpha Community, and Sheil Photo, plus foreign tour companies. None of them are big brands. A focused page with real dates and real detail can compete there.
 - **The broad searches are harder.** "Wildlife photography tour India small group" is dominated by Nat Hab, Exodus, Naturetrek, and Wild Eye. Those sites have years of backlinks behind them, so we can't expect to beat them in 30 days.
 
@@ -94,7 +94,7 @@ The goal is to fix the foundation before adding anything new. Content written on
   2. Check that Vercel's `CONTACT_FROM_ADDRESS` doesn't use it.
   3. Change the Facebook page email (next step).
   4. Delete the alias in ImprovMX.
-- **Day 5 [you]** **Fix the Facebook page.** Change the phone to +91 91753 47045, the email to tarang@asilisafaris.in, and the website to asilisafaris.in, so every source matches the profile.
+- **Day 5 [you]** **Fix the Facebook page.** Change the phone to +91 91753 47045, the email to enquiries@asilisafaris.in, and the website to asilisafaris.in, so every source matches the profile.
 - **Day 5 [code]** Make the site match the profile. Add the full street address to the Organization schema and footer, written exactly as on the profile (only if you keep the address visible there). Add the profile's Maps URL and the Facebook page to the Organization `sameAs`. Link "Find us on Google" from the contact page.
 - **Day 5–7 [you]** Put the same name, phone and website (the exact same text everywhere) on: the @asili.safaris and @tarang.hirani Instagram bios, Facebook page, LinkedIn page, WhatsApp Business profile, and YouTube if you have one. **[code]** Add every profile to the Organization `sameAs` and Founder `sameAs`.
 

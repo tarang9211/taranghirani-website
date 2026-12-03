@@ -5,6 +5,7 @@ import { useRouter } from "next/router";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { destinationsByCountry } from "../lib/expeditions";
 import { SITE_NAME } from "../lib/constants";
+import { NEW_HOME_ROUTE, publicPath } from "../lib/flags";
 
 const navItems = [
   { href: "/", label: "Home" },
@@ -54,7 +55,8 @@ const getCtaClasses = (scrolled: boolean) =>
 const Navbar: React.FC = () => {
   // asPath, not pathname: on dynamic routes pathname is the template
   // ("/destinations/[slug]"), which would never match a destination link.
-  const pathname = useRouter().asPath.split(/[?#]/)[0];
+  const router = useRouter();
+  const pathname = publicPath(router.asPath);
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const isHome = pathname === "/";
@@ -89,7 +91,11 @@ const Navbar: React.FC = () => {
     setMobileOpen((prev) => !prev);
   }, []);
 
-  const wordmarkHidden = isHome && !scrolled && !mobileOpen;
+  // The current home hero carries its own wordmark, so the nav hides its logo
+  // there until scroll. The redesigned home (served at "/" from
+  // pages/home-v2.tsx by proxy.ts) has no wordmark in its hero, so keep it.
+  const hidesLogoAtTop = isHome && router.pathname !== NEW_HOME_ROUTE;
+  const wordmarkHidden = hidesLogoAtTop && !scrolled && !mobileOpen;
   const textColorMuted =
     scrolled || mobileOpen
       ? "text-smoke/60 hover:text-charcoal"
@@ -100,7 +106,9 @@ const Navbar: React.FC = () => {
       className={`fixed top-0 z-50 w-full transition-all duration-500 ${
         scrolled || mobileOpen
           ? "border-b border-black/5 bg-white/90 backdrop-blur-md"
-          : "border-b border-transparent bg-gradient-to-b from-black/50 to-transparent"
+          : // bg-origin-border: otherwise the gradient, sized to the padding
+            // box, repeats into the 1px transparent border as a dark line.
+            "border-b border-transparent bg-gradient-to-b from-black/50 to-transparent bg-origin-border"
       }`}
     >
       <div className="max-w-7xl mx-auto flex items-center justify-between py-5 px-6">
@@ -111,7 +119,7 @@ const Navbar: React.FC = () => {
           className={`block transition-all duration-500 ${
             scrolled || mobileOpen
               ? "opacity-100 hover:opacity-80"
-              : isHome
+              : hidesLogoAtTop
                 ? "opacity-0 pointer-events-none"
                 : "opacity-100 hover:opacity-80"
           }`}
@@ -128,7 +136,7 @@ const Navbar: React.FC = () => {
         </Link>
 
         {/* Desktop links */}
-        <div className="hidden md:flex items-center space-x-8">
+        <div className="hidden lg:flex items-center space-x-8 whitespace-nowrap">
           {navItems.map(({ href, label }) =>
             href === "/destinations" && expeditionGroups.length > 0 ? (
               <div key={href} className="group relative">
@@ -200,7 +208,7 @@ const Navbar: React.FC = () => {
         <button
           type="button"
           onClick={toggleMobile}
-          className={`md:hidden p-2 -mr-2 transition-colors ${textColorMuted}`}
+          className={`lg:hidden p-2 -mr-2 transition-colors ${textColorMuted}`}
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileOpen}
         >
@@ -214,7 +222,7 @@ const Navbar: React.FC = () => {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-black/5 bg-white/90 backdrop-blur-md">
+        <div className="lg:hidden border-t border-black/5 bg-white/90 backdrop-blur-md">
           <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col gap-1">
             {navItems.map(({ href, label }) => (
               <React.Fragment key={href}>

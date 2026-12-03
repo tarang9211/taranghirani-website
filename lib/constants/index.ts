@@ -16,8 +16,8 @@ export const INSTAGRAM_DM_URL = "https://ig.me/m/asili.safaris";
 export const PHONE_NUMBER_DISPLAY = "+91 91753 47045";
 export const PHONE_TEL = "tel:+919175347045";
 export const WHATSAPP_URL = "https://wa.me/919175347045";
-export const EMAIL = "tarang@asilisafaris.in";
-export const EMAIL_MAILTO = "mailto:tarang@asilisafaris.in";
+export const EMAIL = "enquiries@asilisafaris.in";
+export const EMAIL_MAILTO = "mailto:enquiries@asilisafaris.in";
 
 // Schema.org references. The Organization node is defined in full in the home
 // page JSON-LD (pages/index.tsx); other pages point at it by @id.

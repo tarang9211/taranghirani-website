@@ -18,7 +18,7 @@ The framework and runtime stack used to build the site.
 ## Domain
 
 - **Canonical domain:** `www.asilisafaris.in` (since November 2026). `taranghirani.com`, `www.taranghirani.com` and the bare `asilisafaris.in` all 308-redirect to it page for page. The redirects live in `next.config.js` (host-based) and are mirrored in Vercel → Project → Settings → Domains. Keep `taranghirani.com` on the Vercel project and keep renewing it: old links and Google's index still point there.
-- **Email on asilisafaris.in:** Google Workspace (MX `smtp.google.com`). `tarang@asilisafaris.in` is the public address.
+- **Email on asilisafaris.in:** Google Workspace (MX `smtp.google.com`). `enquiries@asilisafaris.in` is the public address and receives contact-form enquiries.
 - **Registrar:** Squarespace Domains for both domains. `asilisafaris.in` expires 2027-08-08.
 - **DNS:** Managed at **Squarespace**, not Vercel (checked November 2026). `taranghirani.com` uses Squarespace's Google-era nameservers (`ns-cloud-a*.googledomains.com`) and `asilisafaris.in` uses `nsb*.squarespacedns.com`. Each domain has its apex `A` record and its `www` `CNAME` pointing at Vercel. Vercel only serves the site and does the redirects. It doesn't hold the DNS.
 - **Practical implication:** for anything DNS-related (email auth, subdomains, verification records), go to **Squarespace → Domains → (domain) → DNS**. Don't delete the `taranghirani.com` A/CNAME records: the redirects to `www.asilisafaris.in` need that domain to keep reaching Vercel.
@@ -41,6 +41,23 @@ Both domains are attached to the project under Settings → Domains. DNS itself 
 
 - `KIT_API_SECRET` and `KIT_FORM_ID` (see Email below) are stored as encrypted env vars in Vercel and exposed only to the serverless API route.
 - Cloudinary delivery uses public URLs, so no secret is required at runtime.
+
+### 4. Feature flags (Edge Config)
+
+The redesigned home page (`pages/home-v2.tsx`) sits behind a flag. `proxy.ts` runs on `/` only and serves the redesign there in place of `pages/index.tsx` when either:
+
+- the Edge Config item `newHome` is `true` (everyone), or
+- the visitor has the `asili_new_home` preview cookie.
+
+**Preview in production:** open `https://www.asilisafaris.in/?preview=new-home` (sets the cookie for 30 days on that browser). `/?preview=off` clears it.
+
+**One-time setup:** Vercel → Storage → Create Edge Config, add the item `"newHome": false`, and connect the store to this project. Connecting adds the `EDGE_CONFIG` env var. Redeploy once so the proxy can see it.
+
+**Launch:** set `newHome` to `true` in the Edge Config. It takes effect within seconds, with no redeploy. **Rollback:** set it back to `false`.
+
+Fail-safe: with no `EDGE_CONFIG` (local dev, preview deployments) or if the read fails, `/` serves the current home. `/home-v2` itself 308-redirects to `/` and is left out of the sitemap, so search only ever sees `/`. Both pages share their title, description and JSON-LD from `lib/homeMeta.ts`.
+
+Once the redesign has been live for a while, move it into `pages/index.tsx` and remove the old home components, `proxy.ts` and `lib/flags.ts`.
 
 ## Email
 

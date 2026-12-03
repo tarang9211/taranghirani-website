@@ -361,7 +361,7 @@ async function buildOverlay(
                           letterSpacing: 2,
                         },
                         children:
-                          "or email tarang@asilisafaris.in to reserve",
+                          "or email enquiries@asilisafaris.in to reserve",
                       },
                     },
                   ],
