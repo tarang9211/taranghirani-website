@@ -37,6 +37,8 @@ module.exports = {
         permanent: true,
       },
       { source: "/index", destination: "/", permanent: true },
+      // The redesign was previewed at /home-v2 before it became the home page.
+      { source: "/home-v2", destination: "/", permanent: true },
       { source: "/workshops", destination: "/destinations", permanent: true },
       // The Jan 2027 departure merged into the single Panna page; keep old
       // links working (before the wildcard so /workshops/panna-jan is one hop).

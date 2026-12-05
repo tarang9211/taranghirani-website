@@ -1,4 +1,4 @@
-// Photographs for the redesigned home page (pages/home-v2.tsx). Swap a slot by
+// Photographs for the home page (pages/index.tsx). Swap a slot by
 // changing its Cloudinary public id; the transforms are added by cldUrl().
 // Destination cards use each destination's own image from destinations.json.
 
