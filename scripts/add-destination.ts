@@ -200,10 +200,6 @@ async function main() {
     const summary = await askRequired(
       'Card summary, e.g. "3 nights / 4 days · 6 safaris · Price on enquiry (twin sharing). Limited seats, first come, first served.":',
     );
-    const shortSummary = await askRequired(
-      "Price-free one-liner for the home page:",
-      "Limited seats, first come, first served.",
-    );
 
     console.log("\n— Images (res.cloudinary.com URLs)");
     const image = await askValid(
@@ -374,7 +370,6 @@ async function main() {
           country,
           fullLocation,
           summary,
-          shortSummary,
           itinerary,
           included,
           notIncluded,
@@ -420,7 +415,6 @@ async function main() {
       country,
       location,
       summary,
-      shortSummary,
       image,
       imageAlt,
       departures,

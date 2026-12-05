@@ -8,68 +8,6 @@ function optimizeUrl(url: string, width?: number): string {
   return url.replace("/upload/", `/upload/${transforms}/`);
 }
 
-interface HeroImage {
-  /** HTTPS URL to the asset sized as uploaded */
-  url: string;
-  /** Alt text or generic fallback */
-  alt: string;
-}
-
-export async function getHeroImage(): Promise<HeroImage | null> {
-  const { resources } = await cloudinary.search
-    .expression("tags:hero")
-    .with_field("context")
-    .max_results(1)
-    .execute();
-  const hero = resources.at(0);
-  return {
-    url: optimizeUrl(hero.secure_url),
-    alt: hero.context?.custom?.alt ?? "Wildlife photograph from an Asili Safaris trip",
-  };
-}
-
-export interface HeroImages {
-  desktop: HeroImage;
-  mobile: HeroImage;
-}
-
-export async function getHeroImages(): Promise<HeroImages> {
-  const [desktopRes, mobileRes] = await Promise.all([
-    cloudinary.search
-      .expression("tags:hero-desktop")
-      .with_field("context")
-      .max_results(1)
-      .execute(),
-    cloudinary.search
-      .expression("tags:hero-mobile")
-      .with_field("context")
-      .max_results(1)
-      .execute(),
-  ]);
-
-  const desktopImg = desktopRes.resources.at(0);
-  const mobileImg = mobileRes.resources.at(0);
-
-  const toHeroImage = (img: any, width: number): HeroImage => ({
-    url: optimizeUrl(img.secure_url, width),
-    alt: img.context?.custom?.alt ?? "Wildlife photograph from an Asili Safaris trip",
-  });
-
-  // Fall back to the legacy "hero" tag if specific tags are missing
-  if (!desktopImg && !mobileImg) {
-    const fallback = await getHeroImage();
-    return { desktop: fallback!, mobile: fallback! };
-  }
-
-  const desktop = desktopImg ? toHeroImage(desktopImg, 1920) : null;
-  const mobile = mobileImg ? toHeroImage(mobileImg, 800) : null;
-
-  return {
-    desktop: desktop ?? mobile!,
-    mobile: mobile ?? desktop!,
-  };
-}
-
 export interface GalleryImage {
   /** Cloudinary public_id (unique key) */
   id: string;

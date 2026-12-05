@@ -2,14 +2,13 @@ import React from "react";
 import { useRouter } from "next/router";
 import { MessageCircle } from "lucide-react";
 import { WHATSAPP_URL, PHONE_NUMBER_DISPLAY } from "../lib/constants";
-import { isHomeRoute } from "../lib/flags";
 
 const FloatingWhatsApp: React.FC = () => {
   const { pathname } = useRouter();
 
   // Hidden on /contact (the page IS the contact surface) and on the home
   // page, where it floated over the portfolio; the footer carries WhatsApp.
-  if (pathname === "/contact" || isHomeRoute(pathname)) return null;
+  if (pathname === "/contact" || pathname === "/") return null;
 
   return (
     <a

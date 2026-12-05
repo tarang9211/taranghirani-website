@@ -394,7 +394,7 @@ export default function ExpeditionsPage() {
       </section>
 
       {/* UPCOMING EXPEDITIONS */}
-      <UpcomingExpeditions theme="light" />
+      <UpcomingExpeditions />
 
       {/* BEGIN */}
       <section

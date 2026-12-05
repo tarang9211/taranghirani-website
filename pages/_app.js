@@ -10,15 +10,14 @@ import {
   SITE_TAGLINE,
   SITE_DESCRIPTION,
 } from "../lib/constants";
-import { publicPath } from "../lib/flags";
 
 const GA_MEASUREMENT_ID = "G-JBM6SPGXWS";
 const META_PIXEL_ID = "1764170624923526";
 
 export default function MyApp({ Component, pageProps }) {
   const router = useRouter();
-  const path = publicPath(router.asPath);
-  const canonicalUrl = `${SITE_URL}${path === "/" ? "" : path}`;
+  const { asPath } = router;
+  const canonicalUrl = `${SITE_URL}${asPath === "/" ? "" : asPath.split(/[?#]/)[0]}`;
 
   // Fire a Meta Pixel PageView on every client-side navigation. The base pixel
   // code only tracks the initial load, so this covers SPA route changes.

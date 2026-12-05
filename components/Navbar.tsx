@@ -5,7 +5,6 @@ import { useRouter } from "next/router";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { destinationsByCountry } from "../lib/expeditions";
 import { SITE_NAME } from "../lib/constants";
-import { NEW_HOME_ROUTE, publicPath } from "../lib/flags";
 
 const navItems = [
   { href: "/", label: "Home" },
@@ -56,7 +55,7 @@ const Navbar: React.FC = () => {
   // asPath, not pathname: on dynamic routes pathname is the template
   // ("/destinations/[slug]"), which would never match a destination link.
   const router = useRouter();
-  const pathname = publicPath(router.asPath);
+  const pathname = router.asPath.split(/[?#]/)[0];
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const isHome = pathname === "/";
@@ -91,11 +90,6 @@ const Navbar: React.FC = () => {
     setMobileOpen((prev) => !prev);
   }, []);
 
-  // The current home hero carries its own wordmark, so the nav hides its logo
-  // there until scroll. The redesigned home (served at "/" from
-  // pages/home-v2.tsx by proxy.ts) has no wordmark in its hero, so keep it.
-  const hidesLogoAtTop = isHome && router.pathname !== NEW_HOME_ROUTE;
-  const wordmarkHidden = hidesLogoAtTop && !scrolled && !mobileOpen;
   const textColorMuted =
     scrolled || mobileOpen
       ? "text-smoke/60 hover:text-charcoal"
@@ -114,15 +108,7 @@ const Navbar: React.FC = () => {
       <div className="max-w-7xl mx-auto flex items-center justify-between py-5 px-6">
         <Link
           href="/"
-          tabIndex={wordmarkHidden ? -1 : undefined}
-          aria-hidden={wordmarkHidden || undefined}
-          className={`block transition-all duration-500 ${
-            scrolled || mobileOpen
-              ? "opacity-100 hover:opacity-80"
-              : hidesLogoAtTop
-                ? "opacity-0 pointer-events-none"
-                : "opacity-100 hover:opacity-80"
-          }`}
+          className="block opacity-100 transition-all duration-500 hover:opacity-80"
         >
           {/* Logo mark only, pre-sized at 4x and served as-is to stay sharp. */}
           <Image

@@ -1,6 +1,4 @@
-// Home page metadata, shared by the current home (pages/index.tsx) and the
-// redesign behind the newHome flag (pages/home-v2.tsx), so search sees the
-// same title, description and entity data whichever one is served at "/".
+// Home page metadata: title, description and entity data for search.
 import {
   EMAIL,
   FOUNDER_JSON_LD,
