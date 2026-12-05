@@ -20,7 +20,7 @@ export default function HostIntro() {
           />
         </div>
         <FadeIn className="flex flex-[1_1_440px] flex-col gap-6">
-          <p className="text-xs font-medium uppercase tracking-eyebrow text-bark">Your host</p>
+          <p className="text-sm font-medium uppercase tracking-eyebrow text-bark">Your host</p>
           <h2
             id="host-heading"
             className="font-display text-[2.125rem] font-medium leading-[1.08] tracking-[-0.01em] md:text-5xl lg:text-[3.375rem]"

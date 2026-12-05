@@ -1,6 +1,6 @@
 import React from "react";
 import { useRouter } from "next/router";
-import { Playfair_Display, Source_Sans_3 } from "next/font/google";
+import { Playfair_Display, Lato } from "next/font/google";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import FloatingWhatsApp from "./FloatingWhatsApp";
@@ -12,9 +12,10 @@ const playfair = Playfair_Display({
   display: "swap",
 });
 
-const sourceSans = Source_Sans_3({
+const lato = Lato({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["300", "400", "700"],
+  style: ["normal", "italic"],
   variable: "--font-body",
   display: "swap",
 });
@@ -33,7 +34,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   return (
     <div
-      className={`${playfair.variable} ${sourceSans.variable} min-h-screen bg-paper text-charcoal font-body flex flex-col`}
+      className={`${playfair.variable} ${lato.variable} min-h-screen bg-paper text-charcoal font-body flex flex-col`}
     >
       <a
         href="#main"

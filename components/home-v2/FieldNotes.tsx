@@ -48,7 +48,7 @@ export default function FieldNotes() {
               <div className="flex flex-[1_1_260px] flex-col gap-2">
                 <label
                   htmlFor={inputId}
-                  className="text-xs uppercase tracking-[0.16em] text-smoke"
+                  className="text-sm uppercase tracking-[0.16em] text-smoke"
                 >
                   Email address
                 </label>
@@ -66,7 +66,7 @@ export default function FieldNotes() {
               <button
                 type="submit"
                 disabled={loading}
-                className={`h-[54px] bg-charcoal px-7 text-[13px] font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-bark disabled:opacity-50 ${focusLight}`}
+                className={`h-[54px] bg-charcoal px-7 text-sm font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-bark disabled:opacity-50 ${focusLight}`}
               >
                 {loading ? "Subscribing…" : "Subscribe →"}
               </button>

@@ -205,7 +205,7 @@ export default function BlogPost({ post, ogImage, prevPost, nextPost }) {
                     href={`/blog/${prevPost.slug}`}
                     className="group text-left"
                   >
-                    <p className="text-xs uppercase tracking-[0.15em] text-smoke/50">
+                    <p className="text-sm uppercase tracking-[0.15em] text-smoke/50">
                       Previous
                     </p>
                     <p className="mt-1 font-display text-base md:text-lg text-charcoal group-hover:text-sage transition-colors duration-300">
@@ -220,7 +220,7 @@ export default function BlogPost({ post, ogImage, prevPost, nextPost }) {
                     href={`/blog/${nextPost.slug}`}
                     className="group text-right"
                   >
-                    <p className="text-xs uppercase tracking-[0.15em] text-smoke/50">
+                    <p className="text-sm uppercase tracking-[0.15em] text-smoke/50">
                       Next
                     </p>
                     <p className="mt-1 font-display text-base md:text-lg text-charcoal group-hover:text-sage transition-colors duration-300">

@@ -7,7 +7,7 @@ export const h2 =
 
 // Uppercase text link with an arrow, used for secondary CTAs.
 export const textCta =
-  "group inline-flex min-h-[44px] items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.16em] transition-colors duration-300";
+  "group inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold uppercase tracking-[0.16em] transition-colors duration-300";
 
 export const arrow =
   "inline-block transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none";

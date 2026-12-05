@@ -53,7 +53,7 @@ const ImageLightbox: React.FC<ImageLightboxProps> = ({
         }}
       >
         {showCounter ? (
-          <span className="font-body text-xs tracking-[0.15em] uppercase text-white/40">
+          <span className="font-body text-sm tracking-[0.15em] uppercase text-white/40">
             {currentIndex + 1} / {totalCount}
           </span>
         ) : (

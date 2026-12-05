@@ -15,7 +15,7 @@ export default function TrustStrip({ facts }: { facts: TrustFact[] }) {
       >
         {facts.map((f) => (
           <div key={f.label} className="flex flex-col-reverse gap-1.5">
-            <dt className="text-[13px] uppercase tracking-[0.14em] text-white/60">
+            <dt className="text-sm uppercase tracking-[0.14em] text-white/60">
               {f.label}
             </dt>
             <dd

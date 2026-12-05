@@ -17,7 +17,7 @@ export default function UpcomingExpeditions() {
       <div className="mx-auto max-w-5xl px-6 md:px-12 lg:px-20">
         <FadeIn>
           <div className="mb-14 text-center md:mb-20">
-            <p className={`text-xs font-medium uppercase tracking-eyebrow ${eyebrowColor}`}>
+            <p className={`text-sm font-medium uppercase tracking-eyebrow ${eyebrowColor}`}>
               Upcoming expeditions
             </p>
             <h2
@@ -45,7 +45,7 @@ export default function UpcomingExpeditions() {
                   />
                 </div>
                 <div className="p-8 md:p-12 lg:p-14">
-                  <p className={`text-xs font-medium uppercase tracking-eyebrow ${eyebrowColor}`}>
+                  <p className={`text-sm font-medium uppercase tracking-eyebrow ${eyebrowColor}`}>
                     {dest.location}
                   </p>
                   <h3
@@ -63,7 +63,7 @@ export default function UpcomingExpeditions() {
                     {dest.summary}
                   </p>
                   <span
-                    className="mt-8 inline-flex items-center gap-3 border-b border-charcoal/30 pb-1 text-xs font-medium uppercase tracking-cta text-charcoal transition-colors duration-300 group-hover:border-sage group-hover:text-sage"
+                    className="mt-8 inline-flex items-center gap-3 border-b border-charcoal/30 pb-1 text-sm font-medium uppercase tracking-cta text-charcoal transition-colors duration-300 group-hover:border-sage group-hover:text-sage"
                   >
                     View expedition
                     <span

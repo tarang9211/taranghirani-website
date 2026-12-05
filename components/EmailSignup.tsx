@@ -75,7 +75,7 @@ function InlineSignup({ theme = "dark" }: { theme?: "dark" | "light" }) {
     return (
       <p
         role="status"
-        className="text-xs font-medium uppercase tracking-cta text-sage"
+        className="text-sm font-medium uppercase tracking-cta text-sage"
       >
         {status === "already"
           ? "You’re already subscribed!"
@@ -88,7 +88,7 @@ function InlineSignup({ theme = "dark" }: { theme?: "dark" | "light" }) {
     <div>
       <label
         htmlFor={inputId}
-        className={`mb-3 block text-xs font-medium uppercase tracking-cta ${labelColor}`}
+        className={`mb-3 block text-sm font-medium uppercase tracking-cta ${labelColor}`}
       >
         Get safari updates & field notes
       </label>
@@ -110,7 +110,7 @@ function InlineSignup({ theme = "dark" }: { theme?: "dark" | "light" }) {
           type="submit"
           disabled={status === "loading"}
           aria-label="Subscribe"
-          className={`group inline-flex items-center justify-center px-4 py-2 border text-xs uppercase tracking-cta font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed ${btnBorder} ${focusRing}`}
+          className={`group inline-flex items-center justify-center px-4 py-2 border text-sm uppercase tracking-cta font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed ${btnBorder} ${focusRing}`}
         >
           {status === "loading" ? (
             <span className="inline-block h-3 w-3 border border-sage border-t-transparent rounded-full animate-spin" />
@@ -124,7 +124,7 @@ function InlineSignup({ theme = "dark" }: { theme?: "dark" | "light" }) {
       {status === "error" && (
         <p
           role="alert"
-          className={`mt-2 text-xs ${isDark ? "text-white/80" : "text-smoke"}`}
+          className={`mt-2 text-sm ${isDark ? "text-white/80" : "text-smoke"}`}
         >
           Something went wrong and your email wasn&apos;t subscribed &mdash;
           please try again.
