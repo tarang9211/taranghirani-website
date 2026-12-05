@@ -113,7 +113,7 @@ const ContactLinks: React.FC<ContactLinksProps> = ({
                 </span>
                 <span className="flex flex-1 flex-col items-start">
                   <span
-                    className={`font-display text-[11px] uppercase tracking-[0.2em] ${labelColor}`}
+                    className={`font-display text-sm uppercase tracking-[0.2em] ${labelColor}`}
                   >
                     {item.label}
                   </span>
@@ -153,7 +153,7 @@ const ContactLinks: React.FC<ContactLinksProps> = ({
               target={item.external ? "_blank" : undefined}
               rel={item.external ? "noopener noreferrer" : undefined}
               aria-label={item.ariaLabel}
-              className={`group inline-flex items-center gap-2 text-xs md:text-sm transition-colors duration-300 ${baseText} ${hoverText}`}
+              className={`group inline-flex items-center gap-2 text-sm transition-colors duration-300 ${baseText} ${hoverText}`}
             >
               <Icon size={14} strokeWidth={1.5} />
               {showLabels && (

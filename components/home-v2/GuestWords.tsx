@@ -38,7 +38,7 @@ export default function GuestWords({ items }: { items: Testimonial[] }) {
             <blockquote className="font-display text-[1.625rem] italic leading-[1.35] md:text-4xl lg:text-[2.625rem]">
               {lead.short}
             </blockquote>
-            <figcaption className="text-[13px] uppercase tracking-[0.2em] text-white/60">
+            <figcaption className="text-sm uppercase tracking-[0.2em] text-white/60">
               {attribution(lead)}
             </figcaption>
           </figure>
@@ -50,7 +50,7 @@ export default function GuestWords({ items }: { items: Testimonial[] }) {
                 <blockquote className="font-display text-[19px] leading-normal text-white/85">
                   &ldquo;{t.short}&rdquo;
                 </blockquote>
-                <figcaption className="text-xs uppercase tracking-[0.18em] text-white/60">
+                <figcaption className="text-sm uppercase tracking-[0.18em] text-white/60">
                   {attribution(t)}
                 </figcaption>
               </figure>

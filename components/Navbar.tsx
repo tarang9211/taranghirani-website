@@ -146,7 +146,7 @@ const Navbar: React.FC = () => {
                   <div className="overflow-hidden rounded-lg border border-charcoal/10 bg-white/95 p-2 shadow-lg backdrop-blur-md">
                     {expeditionGroups.map((group) => (
                       <div key={group.country} className="mt-1">
-                        <p className="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-eyebrow text-sage">
+                        <p className="px-3 pb-1 pt-2 text-sm font-medium uppercase tracking-eyebrow text-sage">
                           {group.country}
                         </p>
                         {group.items.map((d) => (

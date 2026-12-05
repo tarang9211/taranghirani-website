@@ -50,11 +50,11 @@ export default function ShareStrip({ url, title }: ShareStripProps) {
   };
 
   const buttonClass =
-    "inline-flex items-center gap-2 rounded-full border border-charcoal/15 px-5 py-2.5 text-xs font-medium uppercase tracking-[0.15em] text-charcoal transition-colors duration-300 hover:border-sage hover:text-sage";
+    "inline-flex items-center gap-2 rounded-full border border-charcoal/15 px-5 py-2.5 text-sm font-medium uppercase tracking-[0.15em] text-charcoal transition-colors duration-300 hover:border-sage hover:text-sage";
 
   return (
     <div className="flex flex-col items-center gap-5">
-      <p className="text-xs uppercase tracking-[0.15em] text-smoke/50">
+      <p className="text-sm uppercase tracking-[0.15em] text-smoke/50">
         Share this story
       </p>
       <div className="flex flex-wrap items-center justify-center gap-3">

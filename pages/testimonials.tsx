@@ -89,7 +89,7 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
 };
 
 const ARROW_LINK =
-  "group inline-flex items-center gap-3 text-xs font-medium uppercase tracking-cta text-white/70 transition-colors duration-300 hover:text-sage focus-visible:text-sage focus-visible:outline-none";
+  "group inline-flex items-center gap-3 text-sm font-medium uppercase tracking-cta text-white/70 transition-colors duration-300 hover:text-sage focus-visible:text-sage focus-visible:outline-none";
 
 function Arrow() {
   return (
@@ -149,7 +149,7 @@ export default function TestimonialsPage({ testimonials, regions }: Props) {
           <div className="absolute inset-0 flex items-end">
             <div className="w-full px-6 pb-14 md:px-12 md:pb-20 lg:px-20 lg:pb-24">
               <div className="max-w-3xl">
-                <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-sage">
+                <p className="text-sm font-medium uppercase tracking-[0.3em] text-sage">
                   Guest stories
                 </p>
                 <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.05] tracking-tight text-white md:text-6xl lg:text-7xl">
@@ -183,7 +183,7 @@ export default function TestimonialsPage({ testimonials, regions }: Props) {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setFilter(f)}
-                    className={`border px-5 py-2 text-xs font-medium uppercase tracking-cta transition-colors duration-300 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-sage ${
+                    className={`border px-5 py-2 text-sm font-medium uppercase tracking-cta transition-colors duration-300 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-sage ${
                       active
                         ? "border-sage bg-sage text-charcoal"
                         : "border-white/30 text-white/70 hover:border-sage hover:text-sage"
@@ -199,7 +199,7 @@ export default function TestimonialsPage({ testimonials, regions }: Props) {
           )}
           <p
             aria-live="polite"
-            className="text-xs font-medium uppercase tracking-eyebrow text-white/60"
+            className="text-sm font-medium uppercase tracking-eyebrow text-white/60"
           >
             {count} {count === 1 ? "story" : "stories"}
           </p>
@@ -219,7 +219,7 @@ export default function TestimonialsPage({ testimonials, regions }: Props) {
                       <h2 className="font-display text-xl font-semibold tracking-tight text-white">
                         {t.name}
                       </h2>
-                      <p className="mt-2 text-xs font-medium uppercase tracking-eyebrow text-white/60">
+                      <p className="mt-2 text-sm font-medium uppercase tracking-eyebrow text-white/60">
                         {t.place}
                       </p>
                       <p className="mt-1 text-sm text-white/60">{t.when}</p>
@@ -254,7 +254,7 @@ export default function TestimonialsPage({ testimonials, regions }: Props) {
       <section className="border-t border-white/10 py-24 md:py-32">
         <div className="mx-auto flex max-w-5xl flex-wrap items-end justify-between gap-10 px-6 md:px-12 lg:px-20">
           <FadeIn className="max-w-xl">
-            <p className="text-xs font-medium uppercase tracking-eyebrow text-sage">
+            <p className="text-sm font-medium uppercase tracking-eyebrow text-sage">
               Enquire
             </p>
             <h2 className="mt-6 font-display text-3xl font-semibold tracking-tight text-white md:text-4xl">

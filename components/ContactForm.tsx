@@ -99,7 +99,7 @@ export default function ContactForm({
   // Theme-aware class fragments. Sage stays the accent (hairline, arrow, focus
   // underline, button border/hover); functional text shifts to charcoal/smoke
   // on light so it stays legible — sage-on-paper fails contrast.
-  const labelClass = `block text-[11px] font-medium uppercase tracking-[0.2em] mb-3 ${
+  const labelClass = `block text-sm font-medium uppercase tracking-[0.2em] mb-3 ${
     isLight ? "text-smoke" : "text-sage/80"
   }`;
   const baseInputClass = `w-full bg-transparent border-0 border-b px-0 py-3 text-base focus:outline-none focus:ring-0 transition-colors duration-300 disabled:opacity-50 ${
@@ -119,7 +119,7 @@ export default function ContactForm({
     isLight ? "text-charcoal" : "text-white"
   }`;
   const optionClass = isLight ? "bg-paper text-charcoal" : "bg-charcoal text-white";
-  const errorTextClass = `mt-2 text-xs ${isLight ? "text-red-600" : "text-red-400"}`;
+  const errorTextClass = `mt-2 text-sm ${isLight ? "text-red-600" : "text-red-400"}`;
 
   const [status, setStatus] = useState<Status>("idle");
   const [submitError, setSubmitError] = useState<string>("");
@@ -220,7 +220,7 @@ export default function ContactForm({
     return (
       <div className="text-center py-12">
         <div className="mx-auto h-px w-12 bg-sage" />
-        <p className="mt-8 text-[11px] font-medium uppercase tracking-[0.2em] text-sage">
+        <p className="mt-8 text-sm font-medium uppercase tracking-[0.2em] text-sage">
           Message Received
         </p>
         <h3
@@ -329,7 +329,7 @@ export default function ContactForm({
             </select>
             <span
               aria-hidden
-              className="pointer-events-none absolute right-0 bottom-3.5 text-sage text-xs"
+              className="pointer-events-none absolute right-0 bottom-3.5 text-sage text-sm"
             >
               ▾
             </span>
@@ -440,7 +440,7 @@ export default function ContactForm({
             </select>
             <span
               aria-hidden
-              className="pointer-events-none absolute right-0 bottom-3.5 text-sage text-xs"
+              className="pointer-events-none absolute right-0 bottom-3.5 text-sage text-sm"
             >
               ▾
             </span>
@@ -498,7 +498,7 @@ export default function ContactForm({
         <button
           type="submit"
           disabled={status === "loading"}
-          className={`group inline-flex items-center justify-center gap-2 px-7 py-3 border border-sage text-xs uppercase tracking-[0.15em] font-medium hover:bg-sage hover:text-charcoal transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed ${
+          className={`group inline-flex items-center justify-center gap-2 px-7 py-3 border border-sage text-sm uppercase tracking-[0.15em] font-medium hover:bg-sage hover:text-charcoal transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed ${
             isLight ? "text-charcoal" : "text-sage"
           }`}
         >
@@ -515,7 +515,7 @@ export default function ContactForm({
         </button>
       </div>
       <p
-        className={`mt-4 text-xs sm:text-right ${
+        className={`mt-4 text-sm sm:text-right ${
           isLight ? "text-smoke" : "text-white/50"
         }`}
       >

@@ -491,7 +491,7 @@ export default function TermsPage() {
             aria-label="Contents"
             className="mt-10 border-y border-charcoal/10 py-6"
           >
-            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-smoke">
+            <p className="text-sm font-medium uppercase tracking-[0.2em] text-smoke">
               Contents
             </p>
             <ul className="mt-4 grid gap-2 sm:grid-cols-2 text-sm">

@@ -12,7 +12,7 @@ export interface DepartureRow {
 }
 
 const rowCta =
-  "inline-flex min-h-[44px] items-center gap-2 border px-[22px] py-3.5 text-[13px] font-semibold uppercase tracking-[0.16em] transition-colors duration-300";
+  "inline-flex min-h-[44px] items-center gap-2 border px-[22px] py-3.5 text-sm font-semibold uppercase tracking-[0.16em] transition-colors duration-300";
 
 export default function SeasonDepartures({
   title,
@@ -51,7 +51,7 @@ export default function SeasonDepartures({
                 {r.note && <p className="text-[15px] text-smoke">{r.note}</p>}
               </div>
               <span
-                className={`text-xs font-medium uppercase tracking-[0.18em] ${r.soldOut ? "text-smoke" : "text-bark"}`}
+                className={`text-sm font-medium uppercase tracking-[0.18em] ${r.soldOut ? "text-smoke" : "text-bark"}`}
               >
                 {r.soldOut ? "Sold out" : `Up to ${r.maxParticipants} guests`}
               </span>

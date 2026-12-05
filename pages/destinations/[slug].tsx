@@ -45,7 +45,7 @@ export const getStaticProps: GetStaticProps<{ dest: Destination }> = async ({
 const SUBHEAD =
   "font-display text-xl font-semibold tracking-tight text-charcoal md:text-2xl";
 const MINI_LABEL =
-  "text-[11px] font-medium uppercase tracking-[0.25em] text-sage";
+  "text-sm font-medium uppercase tracking-[0.25em] text-sage";
 const BODY_COPY = "text-base leading-[1.8] text-smoke";
 
 // Renders [text](/path) inside page copy as an internal link.
@@ -251,7 +251,7 @@ export default function DestinationExpeditionPage({
           <div className="absolute inset-0 flex items-end">
             <div className="w-full px-6 pb-12 md:px-12 md:pb-16 lg:px-20">
               <div className="max-w-3xl">
-                <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.3em] text-sage">
+                <p className="mb-4 text-sm font-medium uppercase tracking-[0.3em] text-sage">
                   A field expedition
                 </p>
                 <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight text-white md:text-5xl lg:text-6xl">
@@ -269,7 +269,7 @@ export default function DestinationExpeditionPage({
                   </a>
                 )}
                 <div className="mt-8">
-                  <ClaimButton className="px-8 py-4 text-[11px] font-medium tracking-[0.2em]" />
+                  <ClaimButton className="px-8 py-4 text-sm font-medium tracking-[0.2em]" />
                 </div>
               </div>
             </div>
@@ -316,14 +316,14 @@ export default function DestinationExpeditionPage({
                                     {dep.seasonNote}
                                   </p>
                                 )}
-                                <p className="mt-3 text-xs uppercase tracking-[0.12em] text-smoke/70">
+                                <p className="mt-3 text-sm uppercase tracking-[0.12em] text-smoke/70">
                                   Limited to {dep.maxParticipants} participants
                                 </p>
                                 {!soldOut && (
                                   <a
                                     href="#enquire"
                                     onClick={() => setEnquiry(dep)}
-                                    className="group mt-5 inline-flex items-center gap-2 border-b border-charcoal/30 pb-1 text-[11px] font-medium uppercase tracking-[0.2em] text-charcoal transition-colors duration-300 hover:border-sage hover:text-sage"
+                                    className="group mt-5 inline-flex items-center gap-2 border-b border-charcoal/30 pb-1 text-sm font-medium uppercase tracking-[0.2em] text-charcoal transition-colors duration-300 hover:border-sage hover:text-sage"
                                   >
                                     Enquire about these dates
                                     <span
@@ -340,7 +340,7 @@ export default function DestinationExpeditionPage({
                                   href="/contact"
                                   className="group mt-auto flex items-center justify-between gap-4 bg-rust px-6 py-4 text-white transition-colors duration-300 hover:bg-rust/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-charcoal focus-visible:ring-offset-2"
                                 >
-                                  <span className="text-xs font-semibold uppercase tracking-[0.2em]">
+                                  <span className="text-sm font-semibold uppercase tracking-[0.2em]">
                                     Sold out
                                   </span>
                                   <span className="inline-flex items-center gap-2 text-sm font-medium">
@@ -483,7 +483,7 @@ export default function DestinationExpeditionPage({
                           <li key={route.label} className="flex gap-3">
                             <span
                               aria-hidden
-                              className="font-display text-[11px] uppercase tracking-[0.2em] text-sage"
+                              className="font-display text-sm uppercase tracking-[0.2em] text-sage"
                             >
                               {route.label}
                             </span>
@@ -514,7 +514,7 @@ export default function DestinationExpeditionPage({
                     </div>
                   ))}
                 </dl>
-                <ClaimButton className="mt-6 w-full py-[15px] text-[13px] font-semibold tracking-[0.3em]" />
+                <ClaimButton className="mt-6 w-full py-[15px] text-sm font-semibold tracking-[0.3em]" />
                 <p className="mt-4 text-center text-sm leading-5 text-white/85">
                   A 50% advance confirms your seat. The balance is due 45 days
                   before the trip starts. See the{" "}
@@ -526,7 +526,7 @@ export default function DestinationExpeditionPage({
                   </Link>
                   .
                 </p>
-                <p className="mt-4 text-center text-[13px] text-white/55">
+                <p className="mt-4 text-center text-sm text-white/55">
                   Limited seats · First come, first served
                 </p>
               </div>
@@ -543,7 +543,7 @@ export default function DestinationExpeditionPage({
         <div className="mx-auto max-w-2xl px-6 md:px-12">
           <FadeIn>
             <div className="text-center">
-              <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-sage">
+              <p className="text-sm font-medium uppercase tracking-[0.3em] text-sage">
                 Claim your spot
               </p>
               <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight text-charcoal md:text-4xl lg:text-5xl">
@@ -582,7 +582,7 @@ export default function DestinationExpeditionPage({
           <FadeIn delay={200}>
             <div className="mt-14 flex items-center justify-center gap-4 md:mt-16">
               <span className="h-px w-12 bg-charcoal/10" />
-              <span className="text-[11px] uppercase tracking-[0.2em] text-smoke">
+              <span className="text-sm uppercase tracking-[0.2em] text-smoke">
                 Or reach out directly
               </span>
               <span className="h-px w-12 bg-charcoal/10" />
@@ -595,7 +595,7 @@ export default function DestinationExpeditionPage({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Chat on WhatsApp at ${PHONE_NUMBER_DISPLAY} about the ${name} expedition`}
-                  className="group inline-flex items-center gap-2 text-xs text-smoke transition-colors duration-300 hover:text-sage md:text-sm"
+                  className="group inline-flex items-center gap-2 text-sm text-smoke transition-colors duration-300 hover:text-sage"
                 >
                   <MessageCircle size={14} strokeWidth={1.5} />
                   <span className="font-display uppercase tracking-[0.15em]">
@@ -608,7 +608,7 @@ export default function DestinationExpeditionPage({
                 <a
                   href={PHONE_TEL}
                   aria-label={`Call ${PHONE_NUMBER_DISPLAY}`}
-                  className="group inline-flex items-center gap-2 text-xs text-smoke transition-colors duration-300 hover:text-sage md:text-sm"
+                  className="group inline-flex items-center gap-2 text-sm text-smoke transition-colors duration-300 hover:text-sage"
                 >
                   <Phone size={14} strokeWidth={1.5} />
                   <span className="font-display uppercase tracking-[0.15em]">
@@ -621,7 +621,7 @@ export default function DestinationExpeditionPage({
                 <a
                   href={EMAIL_MAILTO}
                   aria-label={`Email ${EMAIL}`}
-                  className="group inline-flex items-center gap-2 text-xs text-smoke transition-colors duration-300 hover:text-sage md:text-sm"
+                  className="group inline-flex items-center gap-2 text-sm text-smoke transition-colors duration-300 hover:text-sage"
                 >
                   <Mail size={14} strokeWidth={1.5} />
                   <span className="font-display uppercase tracking-[0.15em]">
@@ -636,7 +636,7 @@ export default function DestinationExpeditionPage({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Follow on Instagram"
-                  className="group inline-flex items-center gap-2 text-xs text-smoke transition-colors duration-300 hover:text-sage md:text-sm"
+                  className="group inline-flex items-center gap-2 text-sm text-smoke transition-colors duration-300 hover:text-sage"
                 >
                   <Instagram size={14} strokeWidth={1.5} />
                   <span className="font-display uppercase tracking-[0.15em]">

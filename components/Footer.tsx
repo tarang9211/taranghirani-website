@@ -20,7 +20,7 @@ const Footer: React.FC = () => {
         {/* Contact details */}
         <div className="flex flex-col items-center gap-4 pt-2">
           <div className="h-px w-12 bg-sage" />
-          <p className="font-display text-xs uppercase tracking-eyebrow text-sage">
+          <p className="font-display text-sm uppercase tracking-eyebrow text-sage">
             Get in Touch
           </p>
           <ContactLinks theme="dark" layout="row" />
@@ -29,7 +29,7 @@ const Footer: React.FC = () => {
         {/* Bottom row: copyright + Instagram */}
         <div className="h-px bg-white/5" />
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="text-xs font-medium tracking-wide text-white/60">
+          <div className="text-sm font-medium tracking-wide text-white/60">
             <p>
               &copy; {currentYear} {SITE_NAME}
             </p>
@@ -37,7 +37,7 @@ const Footer: React.FC = () => {
 
           <Link
             href="/terms"
-            className="text-xs font-medium tracking-wide text-white/60 hover:text-white transition-colors duration-300"
+            className="text-sm font-medium tracking-wide text-white/60 hover:text-white transition-colors duration-300"
           >
             Terms &amp; Conditions
           </Link>

@@ -86,7 +86,7 @@ export default function HomeHero() {
         >
           <div className="flex max-w-[760px] flex-col gap-7">
             <h1 className="flex flex-col gap-5 opacity-0 animate-fade-up">
-              <span className="text-xs font-medium uppercase tracking-eyebrow text-sage md:text-sm">
+              <span className="text-sm font-medium uppercase tracking-eyebrow text-sage">
                 Wildlife expeditions in India and Africa
               </span>
               <span className="font-display text-[3.25rem] font-medium leading-[0.96] tracking-[-0.015em] text-white md:text-[5rem] xl:text-[6.5rem]">
@@ -107,19 +107,19 @@ export default function HomeHero() {
             >
               <a
                 href="#departures"
-                className={`group inline-flex min-h-[44px] items-center gap-2 bg-white px-[30px] py-[18px] text-[13px] font-semibold uppercase tracking-[0.16em] text-charcoal transition-colors duration-300 hover:bg-sage ${focusDark}`}
+                className={`group inline-flex min-h-[44px] items-center gap-2 bg-white px-[30px] py-[18px] text-sm font-semibold uppercase tracking-[0.16em] text-charcoal transition-colors duration-300 hover:bg-sage ${focusDark}`}
               >
                 Explore Journeys <span className={arrow}>&rarr;</span>
               </a>
               <a
                 href="#enquire"
-                className={`group inline-flex min-h-[44px] items-center gap-2 border border-white/50 px-[30px] py-[18px] text-[13px] font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:border-sage hover:text-sage ${focusDark}`}
+                className={`group inline-flex min-h-[44px] items-center gap-2 border border-white/50 px-[30px] py-[18px] text-sm font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:border-sage hover:text-sage ${focusDark}`}
               >
                 Begin a Conversation <span className={arrow}>&rarr;</span>
               </a>
             </div>
           </div>
-          <p className="text-xs uppercase tracking-[0.12em] text-white/60">
+          <p className="text-sm uppercase tracking-[0.12em] text-white/60">
             {heroCredit} &middot; Photograph by Tarang Hirani
           </p>
         </div>

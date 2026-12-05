@@ -16,7 +16,7 @@ export default function ContactPage() {
           <FadeIn>
             <div className="text-center">
               <div className="mx-auto h-px w-12 bg-sage" />
-              <p className="mt-8 text-[11px] font-medium uppercase tracking-[0.2em] text-sage">
+              <p className="mt-8 text-sm font-medium uppercase tracking-[0.2em] text-sage">
                 Get in Touch
               </p>
               <h1 className="mt-4 font-display text-4xl md:text-5xl lg:text-6xl font-semibold text-charcoal tracking-tight">
@@ -36,7 +36,7 @@ export default function ContactPage() {
           <FadeIn delay={200}>
             <div className="mt-20 md:mt-24 flex items-center justify-center gap-4">
               <span className="h-px w-12 bg-charcoal/10" />
-              <span className="text-[11px] text-smoke uppercase tracking-[0.2em]">
+              <span className="text-sm text-smoke uppercase tracking-[0.2em]">
                 Or reach out directly
               </span>
               <span className="h-px w-12 bg-charcoal/10" />
