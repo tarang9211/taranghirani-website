@@ -1,6 +1,6 @@
 // Shared call-to-action styles for every page: solid and outline buttons,
 // arrow text links and Subscribe. Sentence case in the source strings,
-// 17px, weight 500, 0.01em tracking, body font (Newsreader).
+// 17px, weight 500, 0.01em tracking, body font (Inter).
 // Reduced motion is handled globally in styles/globals.css.
 
 export const ctaType = "font-body text-cta font-medium tracking-cta";

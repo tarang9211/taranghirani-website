@@ -1,6 +1,6 @@
 import React from "react";
 import { useRouter } from "next/router";
-import { Playfair_Display, Newsreader } from "next/font/google";
+import { Playfair_Display, Inter } from "next/font/google";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import FloatingWhatsApp from "./FloatingWhatsApp";
@@ -12,13 +12,12 @@ const playfair = Playfair_Display({
   display: "swap",
 });
 
-// Body serif. One variable file per style covers weights 300–600, and the
-// optical-size axis keeps small text open and large text refined.
-const newsreader = Newsreader({
+// Body sans. One variable file per style covers every weight in use
+// (300–600); italic is for attribution dates.
+const inter = Inter({
   subsets: ["latin"],
   weight: "variable",
   style: ["normal", "italic"],
-  axes: ["opsz"],
   variable: "--font-body",
   display: "swap",
 });
@@ -38,7 +37,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   return (
     <div
-      className={`${playfair.variable} ${newsreader.variable} min-h-screen bg-paper text-charcoal font-body flex flex-col`}
+      className={`${playfair.variable} ${inter.variable} min-h-screen bg-paper text-charcoal font-body flex flex-col`}
     >
       <a
         href="#main"
