@@ -1,5 +1,6 @@
 import FadeIn from "../FadeIn";
-import { arrow, container, focusLight, textCta } from "./styles";
+import { Arrow } from "../ui/cta";
+import { container, focusLight, textCta } from "./styles";
 
 const PRINCIPLES = [
   {
@@ -41,7 +42,7 @@ export default function Philosophy() {
             ))}
           </ol>
           <a href="#enquire" className={`${textCta} self-start text-charcoal hover:text-bark ${focusLight}`}>
-            Begin a Conversation <span className={arrow}>&rarr;</span>
+            Begin a conversation <Arrow />
           </a>
         </FadeIn>
       </div>

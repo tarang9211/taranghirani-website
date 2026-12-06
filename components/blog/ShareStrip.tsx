@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { SITE_NAME } from "../../lib/constants";
+import { ctaType } from "../ui/cta";
 
 interface ShareStripProps {
   url: string;
@@ -50,7 +51,7 @@ export default function ShareStrip({ url, title }: ShareStripProps) {
   };
 
   const buttonClass =
-    "inline-flex items-center gap-2 rounded-full border border-charcoal/15 px-5 py-2.5 text-sm font-medium uppercase tracking-[0.15em] text-charcoal transition-colors duration-300 hover:border-sage hover:text-sage";
+    `inline-flex items-center gap-2 rounded-full border border-charcoal/15 px-5 py-2.5 ${ctaType} text-charcoal transition-colors duration-300 hover:border-bark hover:text-bark`;
 
   return (
     <div className="flex flex-col items-center gap-5">

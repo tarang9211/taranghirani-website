@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import FadeIn from "../FadeIn";
-import { arrow, container, focusLight, h2, textCta } from "./styles";
+import { Arrow } from "../ui/cta";
+import { container, focusLight, h2, textCta } from "./styles";
 
 export interface DestinationCard {
   slug: string;
@@ -33,7 +34,7 @@ export default function DestinationsGrid({ items }: { items: DestinationCard[] }
             Wild Places, Known by Heart
           </h2>
           <Link href="/destinations" className={`${textCta} text-charcoal hover:text-bark ${focusLight}`}>
-            All Destinations <span className={arrow}>&rarr;</span>
+            All destinations <Arrow />
           </Link>
         </div>
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

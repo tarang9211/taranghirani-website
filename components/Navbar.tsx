@@ -58,10 +58,11 @@ const Navbar: React.FC = () => {
   const pathname = router.asPath.split(/[?#]/)[0];
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const isHome = pathname === "/";
+  // Pages that open on a full-bleed photograph: the bar starts transparent.
+  const overHero = pathname === "/" || pathname === "/testimonials";
 
   useEffect(() => {
-    if (!isHome) {
+    if (!overHero) {
       setScrolled(true);
       return;
     }
@@ -69,7 +70,7 @@ const Navbar: React.FC = () => {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [isHome]);
+  }, [overHero]);
 
   // Close mobile menu on route change
   useEffect(() => {
@@ -98,6 +99,8 @@ const Navbar: React.FC = () => {
   return (
     <nav
       className={`fixed top-0 z-50 w-full transition-all duration-500 ${
+        pathname === "/testimonials" ? "animate-fade-in motion-reduce:animate-none" : ""
+      } ${
         scrolled || mobileOpen
           ? "border-b border-black/5 bg-white/90 backdrop-blur-md"
           : // bg-origin-border: otherwise the gradient, sized to the padding

@@ -1,5 +1,6 @@
 import React from "react";
 import FadeIn from "./FadeIn";
+import { Arrow, focusDark, textCta } from "./ui/cta";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "../lib/constants";
 
 export default function InstagramCTA() {
@@ -15,12 +16,9 @@ export default function InstagramCTA() {
             href={INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="group mt-10 inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.15em] text-sage transition-colors duration-300 hover:text-white"
+            className={`${textCta} mt-10 text-sage hover:text-white ${focusDark}`}
           >
-            {INSTAGRAM_HANDLE}
-            <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
-              &rarr;
-            </span>
+            {INSTAGRAM_HANDLE} <Arrow />
           </a>
         </FadeIn>
       </div>

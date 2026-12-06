@@ -1,6 +1,7 @@
 import PageMeta from "../../components/PageMeta";
 import Link from "next/link";
 import Image from "next/image";
+import { focusLight, textCta } from "../../components/ui/cta";
 import {
   getAllPosts,
   getPostBySlug,
@@ -224,7 +225,7 @@ export default function BlogPost({ post, ogImage, prevPost, nextPost }) {
                       Next
                     </p>
                     <p className="mt-1 font-display text-base md:text-lg text-charcoal group-hover:text-sage transition-colors duration-300">
-                      {nextPost.title} <span>&rarr;</span>
+                      {nextPost.title} <span aria-hidden="true">&rarr;</span>
                     </p>
                   </Link>
                 )}
@@ -235,10 +236,10 @@ export default function BlogPost({ post, ogImage, prevPost, nextPost }) {
           <FadeIn className="mt-12 text-center">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.15em] text-charcoal hover:text-sage transition-colors duration-300"
+              className={`${textCta} text-charcoal hover:text-bark ${focusLight}`}
             >
-              <span>&larr;</span>
-              Back to Journal
+              <span aria-hidden="true">&larr;</span>
+              Back to the journal
             </Link>
           </FadeIn>
         </div>

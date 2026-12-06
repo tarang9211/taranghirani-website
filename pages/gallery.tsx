@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import PageMeta from "../components/PageMeta";
 import { INSTAGRAM_DM_URL } from "../lib/constants";
 import Link from "next/link";
+import { Arrow, focusLight, textCta } from "../components/ui/cta";
 import ImageLightbox from "../components/gallery/ImageLightbox";
 import MasonryGrid from "../components/gallery/MasonryGrid";
 import { listImages, GalleryImage } from "../lib/helpers";
@@ -231,12 +232,9 @@ export default function Gallery({ images }: GalleryProps) {
             href={INSTAGRAM_DM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-10 inline-flex items-center gap-2 font-display text-sm uppercase tracking-[0.15em] text-charcoal transition-colors duration-300 hover:text-sage group"
+            className={`${textCta} mt-10 text-charcoal hover:text-bark ${focusLight}`}
           >
-            Get in Touch
-            <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
-              &rarr;
-            </span>
+            Get in touch <Arrow />
           </Link>
         </div>
       </section>

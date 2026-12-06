@@ -13,22 +13,25 @@ typography:
     tracking: "-0.01em"
     leading: 1.05
   body:
-    fontFamily: Source Sans 3
-    weights: [300, 400, 500, 600, 700]
-    fontSize: 16px
-    leading: 1.6
+    fontFamily: Newsreader
+    weights: [300, 400, 500, 600]
+    italic: [400]
+    axes: [opsz]
+    fontSize: 17px
+    leading: 1.65
+    minimumSize: 14px
   eyebrow:
-    fontFamily: Source Sans 3
+    fontFamily: Newsreader
     fontWeight: 500
     fontSize: 14px
     tracking: "0.20em"
     case: UPPERCASE
   cta:
-    fontFamily: Source Sans 3
+    fontFamily: Newsreader
     fontWeight: 500
-    fontSize: 12px
-    tracking: "0.15em"
-    case: UPPERCASE
+    fontSize: 17px
+    tracking: "0.01em"
+    case: Sentence
 rounded:
   image: 8px
   typography: 0px
@@ -57,18 +60,21 @@ Text hierarchy on light uses charcoal at 100% / smoke at 100% / smoke at 50–60
 
 ## Typography
 - **Headlines**: Playfair Display, 600, tracking `-0.01em`, Title Case
-- **Body**: Source Sans 3, 400, 16–18px, leading 1.6
-- **Eyebrows**: Source Sans 3, 500, 14px, tracking `0.20em`, UPPERCASE — bark on light surfaces, sage on dark
-- **CTAs**: Source Sans 3, 500, 12px, tracking `0.15em`, UPPERCASE
-- **Pairing rule**: Serif speaks, sans informs. Never invert.
+- **Body**: Newsreader (optical size 6–72), 400, 17px, leading 1.65
+- **Eyebrows**: Newsreader, 500, 14px, tracking `0.20em`, UPPERCASE — bark on light surfaces, sage on dark
+- **CTAs**: Newsreader, 500, 17px (`text-cta`), tracking `0.01em` (`tracking-cta`), sentence case in the source string. Shared classes live in `components/ui/cta.tsx`.
+- **Minimum size**: 14px for all text, everywhere.
+- **Pairing rule**: Playfair speaks, Newsreader informs. Headings, pull quotes and nav links stay in Playfair.
 
 ## Components
-- **Buttons**: Slim rectangles with a 1px sage border, no fill, uppercase tracked label. No rounded pills.
+- **Buttons**: Square corners, 1px border, padding 18px 30px, sentence-case label followed by a `→` glyph. Solid white on dark hovers to sage fill with charcoal text; outline on dark hovers to a sage border and text. On light surfaces the hover tint is bark. No rounded pills.
+- **Forest** (#182D09): dark surface for contact and enquiry sections (home enquiry, /testimonials contact band) and the destination Essentials card.
+- **Attribution**: Name in Playfair 500, then "Place, *date*" in Newsreader 17px. Never middle dots. See `components/ui/Attribution.tsx`.
 - **Inputs**: 1px hairline border (white/15 on dark, charcoal/15 on light), transparent fill
 - **Cards / image tiles**: Subtle ~8px radius on photographs only; no shadow, no elevation
 - **Hairline accent**: A 1px sage rule, 12–48px long, precedes major typographic blocks
 - **Section rhythm**: Eyebrow → Headline → Body → CTA, with generous vertical spacing between beats
-- **Motion**: Fade-up on scroll reveal (0.8s), fade-in for global loads (1s), slow-zoom on hero imagery (20s). No bouncy easing.
+- **Motion**: Fade-up (24px rise) on scroll reveal, fade-in for global loads (1s), slow-zoom on hero imagery (20s). Arrow nudges 4px on hover (300ms). No bouncy easing. `prefers-reduced-motion` turns off all animation and transitions.
 
 ## Do's and Don'ts
 - **Do** pick one surface per composition — charcoal or paper — and stay with it

@@ -75,7 +75,7 @@ function InlineSignup({ theme = "dark" }: { theme?: "dark" | "light" }) {
     return (
       <p
         role="status"
-        className="text-sm font-medium uppercase tracking-cta text-sage"
+        className="text-[17px] text-sage"
       >
         {status === "already"
           ? "You’re already subscribed!"
@@ -88,9 +88,9 @@ function InlineSignup({ theme = "dark" }: { theme?: "dark" | "light" }) {
     <div>
       <label
         htmlFor={inputId}
-        className={`mb-3 block text-sm font-medium uppercase tracking-cta ${labelColor}`}
+        className={`mb-3 block text-[17px] ${labelColor}`}
       >
-        Get safari updates & field notes
+        Field notes, every Monday
       </label>
       <form
         onSubmit={handleSubmit}
@@ -110,12 +110,12 @@ function InlineSignup({ theme = "dark" }: { theme?: "dark" | "light" }) {
           type="submit"
           disabled={status === "loading"}
           aria-label="Subscribe"
-          className={`group inline-flex items-center justify-center px-4 py-2 border text-sm uppercase tracking-cta font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed ${btnBorder} ${focusRing}`}
+          className={`group inline-flex items-center justify-center px-4 py-2 border text-cta font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed ${btnBorder} ${focusRing}`}
         >
           {status === "loading" ? (
             <span className="inline-block h-3 w-3 border border-sage border-t-transparent rounded-full animate-spin" />
           ) : (
-            <span className="inline-block transition-transform duration-300 group-hover:translate-x-0.5">
+            <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">
               &rarr;
             </span>
           )}

@@ -1,37 +1,71 @@
-import React, { useMemo, useState } from "react";
 import type { GetStaticProps } from "next";
-import PageMeta from "../components/PageMeta";
 import Image from "next/image";
 import Link from "next/link";
+import PageMeta from "../components/PageMeta";
 import FadeIn from "../components/FadeIn";
-import TestimonialAvatar from "../components/TestimonialAvatar";
+import HostIntro from "../components/home-v2/HostIntro";
+import FieldNotes from "../components/home-v2/FieldNotes";
+import { container, h2 } from "../components/home-v2/styles";
+import Attribution, { Sub } from "../components/ui/Attribution";
+import HeroImage from "../components/ui/HeroImage";
 import {
-  ORGANIZATION_REF,
-  SITE_URL,
-  WHATSAPP_URL,
-} from "../lib/constants";
+  Arrow,
+  buttonOutlineOnDark,
+  buttonSolidOnDark,
+  focusDark,
+  focusLight,
+  textCta,
+} from "../components/ui/cta";
+import { ORGANIZATION_REF, SITE_URL, WHATSAPP_URL } from "../lib/constants";
+import { cloudinaryLoader, cldUrl } from "../lib/homeImages";
 import { jsonLdGraph } from "../lib/jsonLd";
 import {
   hasTestimonials,
   publishedTestimonials,
-  testimonialRegions,
-  type Region,
   type Testimonial,
 } from "../lib/testimonials";
 
-const CLOUDINARY_BASE =
-  "https://res.cloudinary.com/duiyn8wll/image/upload/f_auto,q_auto";
+// Photographs (Cloudinary public ids). The two landscapes live in the
+// `landscapes` asset folder.
+const IMAGES = {
+  hero: {
+    publicId: "Z9_20261024_173700_TMH_6998_wm_pw0h78",
+    alt: "The sun setting low over a wide river, the water lit gold between dark forested banks",
+  },
+  featured: {
+    publicId: "TMH_8165_oqezr1",
+    alt: "A forest track running between tall sal trees, lit by low sunrise light",
+  },
+  contact: "_Z9_20251231_TMH_2311_wm_wyiafz",
+};
 
-const HERO_IMAGE = `${CLOUDINARY_BASE}/DSC_0959_hshxmc`;
-const HERO_ALT =
-  "A male lion mid-roar standing over a lioness lying in the grass of an open savannah";
+// The featured story and its pull quote, an exact excerpt of the review.
+const FEATURED_ID = "ananya-2026";
+const FEATURED_QUOTE = "Panna was truly life changing.";
+
+// Cards for the destinations these stories came from.
+const DESTINATIONS = [
+  {
+    slug: "jim-corbett",
+    name: "Jim Corbett",
+    region: "Uttarakhand",
+    publicId: "TMH_0114-20260426_wm_ukoy6q",
+    alt: "A tiger resting on a riverbank in Jim Corbett",
+  },
+  {
+    slug: "panna",
+    name: "Panna",
+    region: "Madhya Pradesh",
+    publicId: "_Z9_20250508_TMH_8461_wm_vwr6rk",
+    alt: "A tiger standing in a forest pool in Panna",
+  },
+];
 
 const PAGE_URL = `${SITE_URL}/testimonials`;
-const PAGE_TITLE = "Guest Stories: Wildlife Photography Expeditions";
+const PAGE_TITLE = "Stories from Our Expeditions";
 const PAGE_DESCRIPTION =
-  "What guests said after wildlife photography experiences with Asili Safaris in India and Africa. Six people or fewer, led by Tarang Hirani, teaching included.";
-const OG_IMAGE =
-  "https://res.cloudinary.com/duiyn8wll/image/upload/w_1200,h_630,c_fill,f_jpg,q_auto/DSC_0959_hshxmc";
+  "Stories from people who travelled with Asili Safaris to Jim Corbett and Panna, in their own words. Curated wildlife journeys in India, hosted in person by Tarang Hirani.";
+const OG_IMAGE = cldUrl(IMAGES.hero.publicId, "w_1200,h_630,c_fill,f_jpg,q_auto");
 
 // No Review/AggregateRating on purpose: self-serving reviews are ignored by
 // search engines and PRODUCT.md forbids implied proof.
@@ -39,7 +73,7 @@ const JSON_LD = [
   {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "Guest Stories",
+    name: PAGE_TITLE,
     url: PAGE_URL,
     description: PAGE_DESCRIPTION,
     about: ORGANIZATION_REF,
@@ -48,241 +82,333 @@ const JSON_LD = [
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: SITE_URL,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Guest Stories",
-        item: PAGE_URL,
-      },
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: "Stories", item: PAGE_URL },
     ],
   },
 ];
 
-type Filter = "All" | Region;
-
-interface Props {
-  testimonials: Testimonial[];
-  regions: Region[];
+interface DestinationCardData {
+  slug: string;
+  name: string;
+  region: string;
+  publicId: string;
+  alt: string;
+  stories: number;
 }
 
-// Until at least one guest story is published, next.config.js redirects this
+interface Props {
+  featured: Testimonial | null;
+  stories: Testimonial[];
+  destinations: DestinationCardData[];
+}
+
+// Until at least one story is published, next.config.js redirects this
 // route to the home page (a redirect cannot be returned from getStaticProps
 // at build time). This 404 is the fallback if that redirect is ever removed.
-// The nav item and the home block are hidden in the same state, and
-// next-sitemap.config.js leaves the route out of the sitemap.
 export const getStaticProps: GetStaticProps<Props> = async () => {
   if (!hasTestimonials()) {
     return { notFound: true };
   }
+  const all = publishedTestimonials();
+  const featured = all.find((t) => t.id === FEATURED_ID) ?? null;
+  const countFor = (slug: string) =>
+    all.filter((t) => t.workshopHref === `/destinations/${slug}`).length;
+
   return {
     props: {
-      testimonials: publishedTestimonials(),
-      regions: testimonialRegions(),
+      featured,
+      stories: all.filter((t) => t.id !== FEATURED_ID),
+      destinations: DESTINATIONS.map((d) => ({ ...d, stories: countFor(d.slug) })).filter(
+        (d) => d.stories > 0,
+      ),
     },
   };
 };
 
-const ARROW_LINK =
-  "group inline-flex items-center gap-3 text-sm font-medium uppercase tracking-cta text-white/70 transition-colors duration-300 hover:text-sage focus-visible:text-sage focus-visible:outline-none";
+const body = "text-[17px] leading-[1.65] text-smoke";
+const linkOnLight = `${textCta} self-start text-charcoal hover:text-bark ${focusLight}`;
 
-function Arrow() {
+// Hero copy fades up in sequence after the photograph settles.
+const heroFade = "opacity-0 animate-[fade-up_1s_ease-out_forwards] motion-reduce:animate-none motion-reduce:opacity-100";
+
+// The text link to the destination a story came from.
+function ExploreLink({ t }: { t: Testimonial }) {
+  if (!t.workshopHref) return null;
   return (
-    <span
-      aria-hidden
-      className="inline-block transition-transform duration-300 group-hover:translate-x-1"
-    >
-      &rarr;
-    </span>
+    <Link href={t.workshopHref} className={linkOnLight}>
+      Explore {t.place} <Arrow />
+    </Link>
   );
 }
 
-export default function TestimonialsPage({ testimonials, regions }: Props) {
-  const [filter, setFilter] = useState<Filter>("All");
-
-  const items = useMemo(
-    () =>
-      filter === "All"
-        ? testimonials
-        : testimonials.filter((t) => t.region === filter),
-    [filter, testimonials],
-  );
-
-  // With a single region, "All / India" would be redundant: show the count only.
-  const showFilters = regions.length >= 2;
-  const filters: Filter[] = ["All", ...regions];
-  const count = items.length;
-
+export default function TestimonialsPage({ featured, stories, destinations }: Props) {
   return (
-    <div className="bg-charcoal text-parchment">
-      <PageMeta
-        title={PAGE_TITLE}
-        description={PAGE_DESCRIPTION}
-        image={OG_IMAGE}
-      >
+    <div className="bg-paper text-charcoal">
+      <PageMeta title={PAGE_TITLE} description={PAGE_DESCRIPTION} image={OG_IMAGE}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdGraph(JSON_LD) }}
         />
       </PageMeta>
 
-      {/* HERO */}
-      <section className="relative">
-        <div className="relative min-h-[64vh] w-full overflow-hidden">
-          <Image
-            priority
-            src={HERO_IMAGE}
-            alt={HERO_ALT}
-            fill
-            sizes="100vw"
-            className="animate-slow-zoom object-cover object-[60%_center] md:object-center"
-          />
-          {/* Gradient overlay for legibility */}
-          <div className="absolute inset-0 bg-gradient-to-t from-charcoal/85 via-charcoal/30 to-charcoal/10" />
-
-          {/* Text, anchored to bottom-left */}
-          <div className="absolute inset-0 flex items-end">
-            <div className="w-full px-6 pb-14 md:px-12 md:pb-20 lg:px-20 lg:pb-24">
-              <div className="max-w-3xl">
-                <p className="text-sm font-medium uppercase tracking-[0.3em] text-sage">
-                  Guest stories
-                </p>
-                <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.05] tracking-tight text-white md:text-6xl lg:text-7xl">
-                  In their words.
-                </h1>
-                <p className="mt-6 max-w-xl text-base leading-[1.75] text-white/85 md:mt-8 md:text-lg">
-                  Every group is six people or fewer, so I get to know everyone
-                  in the jeep. This is what they said once they were home and
-                  going through their frames.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* TOOLBAR + STORIES */}
-      <section className="mx-auto max-w-5xl px-6 pb-8 pt-10 md:px-12 md:pt-14 lg:px-20">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-8">
-          {showFilters ? (
-            <div
-              role="group"
-              aria-label="Filter stories by region"
-              className="flex flex-wrap gap-3"
+      {/* 1. Hero */}
+      <header className="relative flex min-h-[640px] flex-col justify-end overflow-hidden bg-charcoal md:min-h-[780px]">
+        <HeroImage
+          publicId={IMAGES.hero.publicId}
+          alt={IMAGES.hero.alt}
+          desktopCrop="c_fill,g_center,ar_16:9"
+          mobileCrop="c_fill,g_center,ar_3:4"
+          className="object-[50%_50%] origin-[50%_60%] animate-slow-zoom motion-reduce:animate-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,8,0.72)_0%,rgba(8,8,8,0)_24%,rgba(8,8,8,0)_40%,rgba(8,8,8,0.9)_100%)]"
+        />
+        {/* Phones: the copy covers most of the frame, so shade it from a third down */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,8,0)_20%,rgba(8,8,8,0.7)_45%,rgba(8,8,8,0.85)_100%)] md:hidden"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(8,8,8,0.72)_0%,rgba(8,8,8,0.35)_45%,rgba(8,8,8,0)_72%)] md:block"
+        />
+        <div className={`${container} relative z-10 pb-16 pt-32 md:pb-[72px]`}>
+          <div className="flex max-w-[780px] flex-col gap-7">
+            <h1
+              className={`font-display text-[clamp(3.25rem,6vw,5rem)] font-medium leading-[1.04] tracking-[-0.015em] text-white ${heroFade}`}
             >
-              {filters.map((f) => {
-                const active = f === filter;
-                return (
-                  <button
-                    key={f}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setFilter(f)}
-                    className={`border px-5 py-2 text-sm font-medium uppercase tracking-cta transition-colors duration-300 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-sage ${
-                      active
-                        ? "border-sage bg-sage text-charcoal"
-                        : "border-white/30 text-white/70 hover:border-sage hover:text-sage"
-                    }`}
-                  >
-                    {f}
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <span />
-          )}
-          <p
-            aria-live="polite"
-            className="text-sm font-medium uppercase tracking-eyebrow text-white/60"
-          >
-            {count} {count === 1 ? "story" : "stories"}
-          </p>
-        </div>
-
-        {count > 0 ? (
-          <div className="divide-y divide-white/10 border-t border-white/10">
-            {items.map((t) => (
-              <FadeIn key={t.id}>
-                <article
-                  id={t.id}
-                  className="grid scroll-mt-6 gap-8 py-12 md:grid-cols-3 md:gap-12 md:py-16"
-                >
-                  <div className="flex flex-col gap-5 md:col-span-1">
-                    <TestimonialAvatar src={t.photo} size={96} />
-                    <div>
-                      <h2 className="font-display text-xl font-semibold tracking-tight text-white">
-                        {t.name}
-                      </h2>
-                      <p className="mt-2 text-sm font-medium uppercase tracking-eyebrow text-white/60">
-                        {t.place}
-                      </p>
-                      <p className="mt-1 text-sm text-white/60">{t.when}</p>
-                    </div>
-                    {t.workshopHref && (
-                      <Link href={t.workshopHref} className={ARROW_LINK}>
-                        View expedition
-                        <Arrow />
-                      </Link>
-                    )}
-                  </div>
-                  <blockquote className="md:col-span-2">
-                    <p className="font-display text-2xl leading-[1.35] text-white [text-wrap:pretty] md:text-3xl">
-                      &ldquo;{t.short}&rdquo;
-                    </p>
-                    <p className="mt-6 text-base leading-[1.75] text-white/80 [text-wrap:pretty] md:text-lg">
-                      {t.full}
-                    </p>
-                  </blockquote>
-                </article>
-              </FadeIn>
-            ))}
-          </div>
-        ) : (
-          <p className="border-t border-white/10 py-12 text-center text-base text-white/60">
-            No stories from this region yet.
-          </p>
-        )}
-      </section>
-
-      {/* ENQUIRY */}
-      <section className="border-t border-white/10 py-24 md:py-32">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-end justify-between gap-10 px-6 md:px-12 lg:px-20">
-          <FadeIn className="max-w-xl">
-            <p className="text-sm font-medium uppercase tracking-eyebrow text-sage">
-              Enquire
+              In their words.
+            </h1>
+            <p
+              className={`max-w-[580px] font-display text-[clamp(1.1875rem,2vw,1.5rem)] leading-[1.45] text-white/85 ${heroFade}`}
+              style={{ animationDelay: "0.2s" }}
+            >
+              Every journey we lead is hosted in person, with a
+              photographer&rsquo;s eye for light. These are the words people
+              sent us once they were home, still going through their frames.
             </p>
-            <h2 className="mt-6 font-display text-3xl font-semibold tracking-tight text-white md:text-4xl">
-              One message. The rest is arranged.
-            </h2>
-            <p className="mt-6 text-base leading-[1.75] text-white/80">
-              I read every message and reply within 48 hours.
-            </p>
-          </FadeIn>
-          <FadeIn delay={120}>
-            <div className="flex flex-col gap-4">
-              <Link href="/destinations/panna" className={ARROW_LINK}>
-                Claim your spot in Panna
-                <Arrow />
-              </Link>
-              <a
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={ARROW_LINK}
-              >
-                Message on WhatsApp
-                <Arrow />
+            <div className={`mt-2 flex flex-wrap gap-4 ${heroFade}`} style={{ animationDelay: "0.4s" }}>
+              <a href="#stories" className={`${buttonSolidOnDark} ${focusDark}`}>
+                Read the stories <Arrow />
               </a>
+              <Link href="/#departures" className={`${buttonOutlineOnDark} ${focusDark}`}>
+                Join an Asili journey <Arrow />
+              </Link>
             </div>
-          </FadeIn>
+          </div>
         </div>
+      </header>
+
+      {/* 2. Featured story */}
+      {featured && (
+        <section aria-labelledby="featured-heading" className="bg-paper">
+          <div className={`${container} flex flex-wrap items-center gap-12 py-24 md:gap-[72px] md:py-[140px]`}>
+            <FadeIn className="relative aspect-[4/5] w-full flex-[1_1_380px] overflow-hidden bg-[#e4e1da]">
+              <Image
+                src={IMAGES.featured.publicId}
+                alt={IMAGES.featured.alt}
+                fill
+                loader={cloudinaryLoader}
+                sizes="(min-width: 1024px) 45vw, 100vw"
+                className="object-cover object-[50%_45%]"
+              />
+            </FadeIn>
+            <FadeIn delay={120} className="flex flex-[1_1_460px] flex-col gap-7">
+              <figure className="flex flex-col gap-7">
+                <blockquote className="flex flex-col gap-7">
+                  <p
+                    id="featured-heading"
+                    className="font-display text-[clamp(2rem,4vw,3.25rem)] font-normal italic leading-[1.15]"
+                  >
+                    &ldquo;{FEATURED_QUOTE}&rdquo;
+                  </p>
+                  <p className={body}>{featured.full}</p>
+                </blockquote>
+                <figcaption>
+                  <Attribution
+                    name={featured.name}
+                    place={featured.place}
+                    date={featured.when}
+                    size="featured"
+                  />
+                </figcaption>
+              </figure>
+              {featured.workshopHref && (
+                <Link href={featured.workshopHref} className={linkOnLight}>
+                  Explore the {featured.place} expedition <Arrow />
+                </Link>
+              )}
+            </FadeIn>
+          </div>
+        </section>
+      )}
+
+      {/* 3. More stories */}
+      {stories.length > 0 && (
+        <section
+          id="stories"
+          aria-labelledby="stories-heading"
+          className="scroll-mt-20 bg-parchment"
+        >
+          <div className={`${container} flex flex-col gap-14 py-24 md:py-[140px]`}>
+            <FadeIn className="flex flex-wrap items-end justify-between gap-6">
+              <h2 id="stories-heading" className={`${h2} max-w-[680px]`}>
+                More stories, in full.
+              </h2>
+              <p className={`max-w-[420px] ${body}`}>
+                Every word here comes from someone who has trusted us and
+                shared a journey with us.
+              </p>
+            </FadeIn>
+            <ol className="flex flex-col">
+              {stories.map((t) => (
+                <li
+                  key={t.id}
+                  id={t.id}
+                  className="scroll-mt-24 border-t border-charcoal/10 py-14 last:border-b"
+                >
+                  <FadeIn>
+                    <figure className="flex flex-wrap gap-x-12 gap-y-8">
+                      <div className="flex flex-[1_1_260px] flex-col gap-5">
+                        <figcaption>
+                          <Attribution name={t.name} place={t.place} date={t.when} />
+                        </figcaption>
+                        <ExploreLink t={t} />
+                      </div>
+                      <blockquote className="flex max-w-[760px] flex-[2_1_520px] flex-col gap-6">
+                        <p className="font-display text-[clamp(1.375rem,2.2vw,1.75rem)] italic leading-[1.35]">
+                          &ldquo;{t.short}&rdquo;
+                        </p>
+                        <p className={body}>{t.full}</p>
+                      </blockquote>
+                    </figure>
+                  </FadeIn>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+
+      {/* 4. Host */}
+      <HostIntro
+        eyebrow={null}
+        heading="Hosted by Tarang Hirani."
+        imageClassName="max-w-[480px] flex-[1_1_380px]"
+        imagePosition="object-[50%_20%]"
+        body={
+          <p className={body}>
+            He leads every journey in person, with more than twelve years
+            behind a camera in the forests of central India and the plains of
+            East Africa.
+          </p>
+        }
+        actions={
+          <Link href="/gallery" className={linkOnLight}>
+            See the work <Arrow />
+          </Link>
+        }
+      />
+
+      {/* 5. Destinations */}
+      {destinations.length > 0 && (
+        <section
+          aria-labelledby="destinations-heading"
+          className="border-t border-charcoal/10 bg-parchment"
+        >
+          <div className={`${container} flex flex-col gap-14 py-24 md:py-[140px]`}>
+            <FadeIn className="flex flex-wrap items-end justify-between gap-6">
+              <h2 id="destinations-heading" className={h2}>
+                Where these stories began.
+              </h2>
+              <Link href="/destinations" className={`${textCta} text-charcoal hover:text-bark ${focusLight}`}>
+                All destinations <Arrow />
+              </Link>
+            </FadeIn>
+            <ul className="grid gap-10 [grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))]">
+              {destinations.map((d, i) => (
+                <li key={d.slug}>
+                  <FadeIn delay={i * 100}>
+                    <Link
+                      href={`/destinations/${d.slug}`}
+                      className={`group flex flex-col text-charcoal ${focusLight}`}
+                    >
+                      <div className="relative aspect-[4/3] overflow-hidden bg-[#e4e1da]">
+                        <Image
+                          src={d.publicId}
+                          alt={d.alt}
+                          fill
+                          loader={cloudinaryLoader}
+                          sizes="(min-width: 1024px) 45vw, 100vw"
+                          className="object-cover transition-transform duration-[800ms] ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+                        />
+                      </div>
+                      <div className="mt-6 flex items-end justify-between gap-6 border-t border-charcoal/10 pt-6">
+                        <span className="flex flex-col gap-1.5">
+                          <span className="font-display text-[30px] font-medium leading-tight">
+                            {d.name}
+                          </span>
+                          <Sub
+                            lead={d.region}
+                            muted={`${d.stories} ${d.stories === 1 ? "story" : "stories"}`}
+                          />
+                        </span>
+                        <Arrow className="font-body text-2xl" />
+                      </div>
+                    </Link>
+                  </FadeIn>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* 6. Contact band */}
+      <section
+        aria-labelledby="contact-heading"
+        className="relative overflow-hidden bg-forest text-white"
+      >
+        <Image
+          src={IMAGES.contact}
+          alt=""
+          fill
+          loader={cloudinaryLoader}
+          sizes="100vw"
+          className="object-cover object-[50%_75%] opacity-[0.22] mix-blend-luminosity"
+        />
+        <div aria-hidden="true" className="absolute inset-0 bg-[rgba(24,45,9,0.6)]" />
+        <FadeIn className="relative mx-auto flex max-w-[1080px] flex-col items-center gap-7 px-6 py-24 text-center md:px-10 md:py-40">
+          <h2
+            id="contact-heading"
+            className="font-display text-[clamp(2.25rem,4.5vw,3.75rem)] font-medium leading-[1.08]"
+          >
+            One message. The rest is arranged.
+          </h2>
+          <p className="max-w-[640px] font-display text-[21px] leading-normal text-white/80">
+            Tell us what you hope to see. We read and answer every message
+            personally.
+          </p>
+          <div className="mt-3 flex flex-wrap justify-center gap-4">
+            <Link href="/#enquire" className={`${buttonSolidOnDark} ${focusDark} focus-visible:ring-offset-forest`}>
+              Start your Asili story <Arrow />
+            </Link>
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${buttonOutlineOnDark} ${focusDark} focus-visible:ring-offset-forest`}
+            >
+              Message on WhatsApp <Arrow />
+            </a>
+          </div>
+        </FadeIn>
       </section>
+
+      {/* 7. Newsletter */}
+      <FieldNotes />
     </div>
   );
 }
