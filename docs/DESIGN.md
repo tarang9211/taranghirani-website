@@ -13,21 +13,20 @@ typography:
     tracking: "-0.01em"
     leading: 1.05
   body:
-    fontFamily: Newsreader
+    fontFamily: Inter
     weights: [300, 400, 500, 600]
     italic: [400]
-    axes: [opsz]
     fontSize: 17px
     leading: 1.65
     minimumSize: 14px
   eyebrow:
-    fontFamily: Newsreader
+    fontFamily: Inter
     fontWeight: 500
     fontSize: 14px
     tracking: "0.20em"
     case: UPPERCASE
   cta:
-    fontFamily: Newsreader
+    fontFamily: Inter
     fontWeight: 500
     fontSize: 17px
     tracking: "0.01em"
@@ -60,16 +59,16 @@ Text hierarchy on light uses charcoal at 100% / smoke at 100% / smoke at 50–60
 
 ## Typography
 - **Headlines**: Playfair Display, 600, tracking `-0.01em`, Title Case
-- **Body**: Newsreader (optical size 6–72), 400, 17px, leading 1.65
-- **Eyebrows**: Newsreader, 500, 14px, tracking `0.20em`, UPPERCASE — bark on light surfaces, sage on dark
-- **CTAs**: Newsreader, 500, 17px (`text-cta`), tracking `0.01em` (`tracking-cta`), sentence case in the source string. Shared classes live in `components/ui/cta.tsx`.
+- **Body**: Inter, 400, 17px, leading 1.65
+- **Eyebrows**: Inter, 500, 14px, tracking `0.20em`, UPPERCASE — bark on light surfaces, sage on dark
+- **CTAs**: Inter, 500, 17px (`text-cta`), tracking `0.01em` (`tracking-cta`), sentence case in the source string. Shared classes live in `components/ui/cta.tsx`.
 - **Minimum size**: 14px for all text, everywhere.
-- **Pairing rule**: Playfair speaks, Newsreader informs. Headings, pull quotes and nav links stay in Playfair.
+- **Pairing rule**: Playfair speaks, Inter informs. Headings, pull quotes and nav links stay in Playfair.
 
 ## Components
 - **Buttons**: Square corners, 1px border, padding 18px 30px, sentence-case label followed by a `→` glyph. Solid white on dark hovers to sage fill with charcoal text; outline on dark hovers to a sage border and text. On light surfaces the hover tint is bark. No rounded pills.
 - **Forest** (#182D09): dark surface for contact and enquiry sections (home enquiry, /testimonials contact band) and the destination Essentials card.
-- **Attribution**: Name in Playfair 500, then "Place, *date*" in Newsreader 17px. Never middle dots. See `components/ui/Attribution.tsx`.
+- **Attribution**: Name in Playfair 500, then "Place, *date*" in Inter 17px. Never middle dots. See `components/ui/Attribution.tsx`.
 - **Inputs**: 1px hairline border (white/15 on dark, charcoal/15 on light), transparent fill
 - **Cards / image tiles**: Subtle ~8px radius on photographs only; no shadow, no elevation
 - **Hairline accent**: A 1px sage rule, 12–48px long, precedes major typographic blocks

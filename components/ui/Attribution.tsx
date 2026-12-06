@@ -1,6 +1,6 @@
 // Who said it, set in type instead of middle dots:
 //   Name                      (Playfair 500)
-//   Place, *date*             (Newsreader 17px; date italic, muted)
+//   Place, *date*             (Inter 17px; date italic, muted)
 // The second line on its own (Sub) also serves card sub-lines such as
 // "Uttarakhand, *3 stories*".
 
