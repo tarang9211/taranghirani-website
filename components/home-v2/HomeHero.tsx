@@ -1,70 +1,20 @@
-import Head from "next/head";
-import { getImageProps } from "next/image";
-import { HOME_IMAGES, cldUrl } from "../../lib/homeImages";
-import { arrow, container, focusDark } from "./styles";
+import { HOME_IMAGES } from "../../lib/homeImages";
+import HeroImage from "../ui/HeroImage";
+import { Arrow, buttonOutlineOnDark, buttonSolidOnDark } from "../ui/cta";
+import { container, focusDark } from "./styles";
 
-// Cloudinary crops the one photograph per breakpoint (g_auto keeps the herd
-// in frame), so phones download a portrait crop and desktops a wide one.
-const cropLoader =
-  (crop: string) =>
-  ({ src, width }: { src: string; width: number }) =>
-    cldUrl(src, `${crop},f_auto,q_auto,w_${width}`);
-
+// g_auto keeps the herd in frame in both the wide and the portrait crop.
 export default function HomeHero() {
   const { hero, heroCredit } = HOME_IMAGES;
 
-  const {
-    props: { srcSet: desktopSrcSet },
-  } = getImageProps({
-    src: hero.publicId,
-    alt: "",
-    fill: true,
-    priority: true,
-    sizes: "100vw",
-    loader: cropLoader("c_fill,g_auto,ar_16:9"),
-  });
-  const {
-    props: { alt: _alt, fetchPriority: _fp, ...mobileImg },
-  } = getImageProps({
-    src: hero.publicId,
-    alt: "",
-    fill: true,
-    priority: true,
-    sizes: "100vw",
-    loader: cropLoader("c_fill,g_auto,ar_3:4"),
-  });
-
   return (
     <>
-      <Head>
-        <link
-          rel="preload"
-          as="image"
-          imageSrcSet={mobileImg.srcSet}
-          imageSizes="100vw"
-          media="(max-width: 767px)"
-        />
-        <link
-          rel="preload"
-          as="image"
-          imageSrcSet={desktopSrcSet}
-          imageSizes="100vw"
-          media="(min-width: 768px)"
-        />
-      </Head>
       <header className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden bg-charcoal md:min-h-[min(100svh,960px)]">
-        <picture>
-          <source media="(min-width: 768px)" srcSet={desktopSrcSet} sizes="100vw" />
-          <img
-            {...mobileImg}
-            alt={hero.alt}
-            // LCP image. Next 16 no longer sets these from `priority`, and
-            // React 18.2 only passes fetchpriority through in lowercase.
-            loading="eager"
-            {...{ fetchpriority: "high" }}
-            className="object-cover object-[50%_82%] animate-slow-zoom motion-reduce:animate-none"
-          />
-        </picture>
+        <HeroImage
+          publicId={hero.publicId}
+          alt={hero.alt}
+          className="object-[50%_82%] animate-slow-zoom motion-reduce:animate-none"
+        />
         {/* Scrim: dark at the top for the nav, darker at the foot for the copy */}
         <div
           aria-hidden="true"
@@ -107,15 +57,15 @@ export default function HomeHero() {
             >
               <a
                 href="#departures"
-                className={`group inline-flex min-h-[44px] items-center gap-2 bg-white px-[30px] py-[18px] text-sm font-semibold uppercase tracking-[0.16em] text-charcoal transition-colors duration-300 hover:bg-sage ${focusDark}`}
+                className={`${buttonSolidOnDark} ${focusDark}`}
               >
-                Explore Journeys <span className={arrow}>&rarr;</span>
+                Explore journeys <Arrow />
               </a>
               <a
                 href="#enquire"
-                className={`group inline-flex min-h-[44px] items-center gap-2 border border-white/50 px-[30px] py-[18px] text-sm font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:border-sage hover:text-sage ${focusDark}`}
+                className={`${buttonOutlineOnDark} ${focusDark}`}
               >
-                Begin a Conversation <span className={arrow}>&rarr;</span>
+                Begin a conversation <Arrow />
               </a>
             </div>
           </div>

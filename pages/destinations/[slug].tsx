@@ -3,6 +3,7 @@ import type { GetStaticPaths, GetStaticProps } from "next";
 import PageMeta from "../../components/PageMeta";
 import Image from "next/image";
 import Link from "next/link";
+import { Arrow, ctaType } from "../../components/ui/cta";
 import { Phone, MessageCircle, Mail, Instagram } from "lucide-react";
 import FadeIn from "../../components/FadeIn";
 import ContactForm from "../../components/ContactForm";
@@ -77,15 +78,9 @@ function ClaimButton({ className }: { className: string }) {
   return (
     <a
       href="#enquire"
-      className={`group inline-flex items-center justify-center gap-3 border border-sage bg-sage uppercase text-charcoal transition-all duration-300 hover:bg-transparent hover:text-sage ${className}`}
+      className={`group inline-flex min-h-[44px] items-center justify-center gap-2 border border-sage bg-sage ${ctaType} text-charcoal transition-colors duration-300 hover:bg-transparent hover:text-sage ${className}`}
     >
-      Claim your spot
-      <span
-        aria-hidden
-        className="inline-block transition-transform duration-300 group-hover:translate-x-1"
-      >
-        &rarr;
-      </span>
+      Claim your spot <Arrow />
     </a>
   );
 }
@@ -269,7 +264,7 @@ export default function DestinationExpeditionPage({
                   </a>
                 )}
                 <div className="mt-8">
-                  <ClaimButton className="px-8 py-4 text-sm font-medium tracking-[0.2em]" />
+                  <ClaimButton className="px-[30px] py-[18px]" />
                 </div>
               </div>
             </div>
@@ -323,15 +318,9 @@ export default function DestinationExpeditionPage({
                                   <a
                                     href="#enquire"
                                     onClick={() => setEnquiry(dep)}
-                                    className="group mt-5 inline-flex items-center gap-2 border-b border-charcoal/30 pb-1 text-sm font-medium uppercase tracking-[0.2em] text-charcoal transition-colors duration-300 hover:border-sage hover:text-sage"
+                                    className={`group mt-5 inline-flex items-center gap-2 border-b border-charcoal/30 pb-1 ${ctaType} text-charcoal transition-colors duration-300 hover:border-bark hover:text-bark`}
                                   >
-                                    Enquire about these dates
-                                    <span
-                                      aria-hidden
-                                      className="inline-block transition-transform duration-300 group-hover:translate-x-1"
-                                    >
-                                      &rarr;
-                                    </span>
+                                    Enquire about these dates <Arrow />
                                   </a>
                                 )}
                               </div>
@@ -343,14 +332,8 @@ export default function DestinationExpeditionPage({
                                   <span className="text-sm font-semibold uppercase tracking-[0.2em]">
                                     Sold out
                                   </span>
-                                  <span className="inline-flex items-center gap-2 text-sm font-medium">
-                                    Join the waitlist
-                                    <span
-                                      aria-hidden
-                                      className="inline-block transition-transform duration-300 group-hover:translate-x-1"
-                                    >
-                                      &rarr;
-                                    </span>
+                                  <span className={`inline-flex items-center gap-2 ${ctaType}`}>
+                                    Join the waitlist <Arrow />
                                   </span>
                                 </Link>
                               )}
@@ -514,7 +497,7 @@ export default function DestinationExpeditionPage({
                     </div>
                   ))}
                 </dl>
-                <ClaimButton className="mt-6 w-full py-[15px] text-sm font-semibold tracking-[0.3em]" />
+                <ClaimButton className="mt-6 w-full py-[15px]" />
                 <p className="mt-4 text-center text-sm leading-5 text-white/85">
                   A 50% advance confirms your seat. The balance is due 45 days
                   before the trip starts. See the{" "}

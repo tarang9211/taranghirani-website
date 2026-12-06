@@ -1,7 +1,9 @@
 import { FormEvent, useId } from "react";
 import Link from "next/link";
+import FadeIn from "../FadeIn";
 import { useSubscribe } from "../EmailSignup";
-import { arrow, container, focusLight, textCta } from "./styles";
+import { Arrow, buttonSolidOnLight } from "../ui/cta";
+import { container, focusLight, textCta } from "./styles";
 
 // Newsletter signup. Same Kit route as the footer (/api/subscribe).
 export default function FieldNotes() {
@@ -21,21 +23,21 @@ export default function FieldNotes() {
       className="border-t border-charcoal/10 bg-parchment text-charcoal"
     >
       <div className={`${container} flex flex-wrap items-center justify-between gap-12 py-20 md:py-28`}>
-        <div className="flex flex-[1_1_420px] flex-col gap-4">
+        <FadeIn className="flex flex-[1_1_420px] flex-col gap-4">
           <h2
             id="journal-heading"
             className="font-display text-[1.875rem] font-medium leading-[1.12] md:text-[2.75rem]"
           >
             Letters from the Forest
           </h2>
-          <p className="leading-[1.65] text-smoke">
-            Seasons, species and stories from the field, every Monday morning.
+          <p className="text-[17px] leading-[1.65] text-smoke">
+            One photograph and one story from the field, every Monday morning.
             Unsubscribe whenever you like.
           </p>
           <Link href="/blog" className={`${textCta} self-start text-charcoal hover:text-bark ${focusLight}`}>
-            Read the Field Notes <span className={arrow}>&rarr;</span>
+            Read the field notes <Arrow />
           </Link>
-        </div>
+        </FadeIn>
         <div className="flex-[1_1_440px]" aria-live="polite">
           {status === "success" || status === "already" ? (
             <p role="status" className="font-display text-xl text-charcoal">
@@ -66,9 +68,15 @@ export default function FieldNotes() {
               <button
                 type="submit"
                 disabled={loading}
-                className={`h-[54px] bg-charcoal px-7 text-sm font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-bark disabled:opacity-50 ${focusLight}`}
+                className={`${buttonSolidOnLight} h-[54px] !py-0 disabled:opacity-50 ${focusLight}`}
               >
-                {loading ? "Subscribing…" : "Subscribe →"}
+                {loading ? (
+                  "Subscribing…"
+                ) : (
+                  <>
+                    Subscribe <Arrow />
+                  </>
+                )}
               </button>
               {status === "error" && (
                 <p role="alert" className="w-full text-sm text-red-600">

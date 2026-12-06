@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { Arrow, focusLight, textCta } from "./ui/cta";
 import type { GalleryImage } from "../lib/helpers";
 import Image from "next/image";
 import { useInView } from "../lib/useInView";
@@ -94,12 +95,9 @@ export default function MiniGallery({ images }: MiniGalleryProps) {
         <div className="flex justify-center pt-4">
           <Link
             href="/gallery"
-            className="group inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.15em] text-charcoal transition-colors duration-300 hover:text-sage"
+            className={`${textCta} text-charcoal hover:text-bark ${focusLight}`}
           >
-            View Full Gallery
-            <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
-              &rarr;
-            </span>
+            View the full gallery <Arrow />
           </Link>
         </div>
       </div>

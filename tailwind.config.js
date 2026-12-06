@@ -20,7 +20,8 @@ module.exports = {
         // text), so labels use bark (5.12:1). Sage stays for hairlines/borders
         // and for accent text on dark surfaces, where it passes comfortably.
         bark: "#8C5E30",
-        // Deep forest green: dark surface for the destination Essentials card.
+        // Deep forest green: dark surface for contact/enquiry sections and the
+        // destination Essentials card.
         // White text is ~14:1 on it, sage ~5.4:1.
         forest: "#182D09",
         // Burnt orange for the sold-out departure band. White text is ~4.9:1.
@@ -28,12 +29,16 @@ module.exports = {
       },
       fontFamily: {
         display: ["var(--font-display)", "serif"],
-        body: ["var(--font-body)", "sans-serif"],
+        body: ["var(--font-body)", "Georgia", "serif"],
+      },
+      fontSize: {
+        // Every CTA: buttons, arrow links, Subscribe. Sentence case, 17px.
+        cta: ["1.0625rem", { lineHeight: "1.3" }],
       },
       letterSpacing: {
         // DESIGN.md tracking ladder
         eyebrow: "0.2em",
-        cta: "0.15em",
+        cta: "0.01em",
         nav: "0.1em",
       },
       keyframes: {

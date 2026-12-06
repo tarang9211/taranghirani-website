@@ -20,8 +20,8 @@ const Footer: React.FC = () => {
         {/* Contact details */}
         <div className="flex flex-col items-center gap-4 pt-2">
           <div className="h-px w-12 bg-sage" />
-          <p className="font-display text-sm uppercase tracking-eyebrow text-sage">
-            Get in Touch
+          <p className="font-display text-xl text-sage">
+            Get in touch
           </p>
           <ContactLinks theme="dark" layout="row" />
         </div>

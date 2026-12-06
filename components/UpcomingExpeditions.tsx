@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import FadeIn from "./FadeIn";
+import { Arrow, ctaType } from "./ui/cta";
 import { activeDestinations, visibleDepartures } from "../lib/expeditions";
 
 export default function UpcomingExpeditions() {
@@ -63,15 +64,9 @@ export default function UpcomingExpeditions() {
                     {dest.summary}
                   </p>
                   <span
-                    className="mt-8 inline-flex items-center gap-3 border-b border-charcoal/30 pb-1 text-sm font-medium uppercase tracking-cta text-charcoal transition-colors duration-300 group-hover:border-sage group-hover:text-sage"
+                    className={`mt-8 inline-flex items-center gap-2 border-b border-charcoal/30 pb-1 ${ctaType} text-charcoal transition-colors duration-300 group-hover:border-bark group-hover:text-bark`}
                   >
-                    View expedition
-                    <span
-                      aria-hidden
-                      className="inline-block transition-transform duration-300 group-hover:translate-x-1"
-                    >
-                      &rarr;
-                    </span>
+                    View expedition <Arrow />
                   </span>
                 </div>
               </Link>

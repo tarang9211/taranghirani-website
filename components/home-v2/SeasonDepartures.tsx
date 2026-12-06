@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Arrow, ctaType } from "../ui/cta";
 import { container, focusLight, h2 } from "./styles";
 
 export interface DepartureRow {
@@ -11,8 +12,7 @@ export interface DepartureRow {
   maxParticipants: number;
 }
 
-const rowCta =
-  "inline-flex min-h-[44px] items-center gap-2 border px-[22px] py-3.5 text-sm font-semibold uppercase tracking-[0.16em] transition-colors duration-300";
+const rowCta = `group inline-flex min-h-[44px] items-center gap-2 border px-[22px] py-3.5 ${ctaType} transition-colors duration-300`;
 
 export default function SeasonDepartures({
   title,
@@ -61,7 +61,7 @@ export default function SeasonDepartures({
                   aria-label={`Join the waitlist for ${r.destinationName}, ${r.dates}`}
                   className={`${rowCta} border-charcoal/30 text-smoke hover:border-charcoal hover:text-charcoal ${focusLight}`}
                 >
-                  Join the Waitlist &rarr;
+                  Join the waitlist <Arrow />
                 </Link>
               ) : (
                 <a
@@ -69,7 +69,7 @@ export default function SeasonDepartures({
                   aria-label={`Enquire about ${r.destinationName}, ${r.dates}`}
                   className={`${rowCta} border-charcoal text-charcoal hover:bg-charcoal hover:text-white ${focusLight}`}
                 >
-                  Enquire &rarr;
+                  Enquire <Arrow />
                 </a>
               )}
             </li>

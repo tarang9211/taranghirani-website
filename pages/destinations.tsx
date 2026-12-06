@@ -1,6 +1,7 @@
 import PageMeta from "../components/PageMeta";
 import Image from "next/image";
 import FadeIn from "../components/FadeIn";
+import { Arrow, buttonOutlineOnDark, focusDark } from "../components/ui/cta";
 import ContactLinks from "../components/ContactLinks";
 import ContactForm from "../components/ContactForm";
 import UpcomingExpeditions from "../components/UpcomingExpeditions";
@@ -114,15 +115,9 @@ export default function ExpeditionsPage() {
                 </p>
                 <a
                   href="#expeditions"
-                  className="group mt-10 inline-flex items-center gap-3 border-b border-white/40 pb-1 text-sm font-medium uppercase tracking-[0.25em] text-white transition-colors duration-500 hover:border-sage hover:text-sage focus-visible:border-sage focus-visible:text-sage focus-visible:outline-none md:mt-12"
+                  className={`${buttonOutlineOnDark} mt-10 md:mt-12 ${focusDark}`}
                 >
-                  See upcoming dates
-                  <span
-                    aria-hidden
-                    className="inline-block transition-transform duration-500 group-hover:translate-x-2"
-                  >
-                    &rarr;
-                  </span>
+                  See upcoming dates <Arrow />
                 </a>
               </div>
             </div>

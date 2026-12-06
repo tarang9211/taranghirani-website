@@ -1,6 +1,7 @@
 import React, { FormEvent, useRef, useState } from "react";
 import Link from "next/link";
 import { WHATSAPP_URL } from "../lib/constants";
+import { Arrow, ctaType } from "./ui/cta";
 
 type Status = "idle" | "loading" | "success" | "error";
 
@@ -498,7 +499,7 @@ export default function ContactForm({
         <button
           type="submit"
           disabled={status === "loading"}
-          className={`group inline-flex items-center justify-center gap-2 px-7 py-3 border border-sage text-sm uppercase tracking-[0.15em] font-medium hover:bg-sage hover:text-charcoal transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed ${
+          className={`group inline-flex min-h-[44px] items-center justify-center gap-2 border border-sage px-7 py-3 ${ctaType} transition-colors duration-300 hover:bg-sage hover:text-charcoal disabled:cursor-not-allowed disabled:opacity-50 ${
             isLight ? "text-charcoal" : "text-sage"
           }`}
         >
@@ -506,10 +507,7 @@ export default function ContactForm({
             <span className="inline-block h-3 w-3 border border-sage border-t-transparent rounded-full animate-spin" />
           ) : (
             <>
-              Send Enquiry
-              <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
-                &rarr;
-              </span>
+              Send enquiry <Arrow />
             </>
           )}
         </button>

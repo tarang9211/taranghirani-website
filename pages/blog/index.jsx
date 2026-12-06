@@ -1,6 +1,7 @@
 import PageMeta from "../../components/PageMeta";
 import { INSTAGRAM_URL, INSTAGRAM_HANDLE } from "../../lib/constants";
 import Link from "next/link";
+import { Arrow, focusLight, textCta } from "../../components/ui/cta";
 import { getAllPosts } from "../../lib/blog/posts";
 import {
   FeaturedArticleCard,
@@ -81,12 +82,9 @@ export default function BlogIndex({ posts }) {
             href={INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-10 inline-flex items-center gap-2 font-display text-sm uppercase tracking-[0.15em] text-charcoal transition-colors duration-300 hover:text-sage group"
+            className={`${textCta} mt-10 text-charcoal hover:text-bark ${focusLight}`}
           >
-            {INSTAGRAM_HANDLE}
-            <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
-              &rarr;
-            </span>
+            {INSTAGRAM_HANDLE} <Arrow />
           </Link>
         </div>
       </section>

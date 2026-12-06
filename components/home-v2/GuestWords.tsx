@@ -3,9 +3,9 @@ import Link from "next/link";
 import FadeIn from "../FadeIn";
 import { HOME_IMAGES, cloudinaryLoader } from "../../lib/homeImages";
 import type { Testimonial } from "../../lib/testimonials";
-import { arrow, focusDark, textCta } from "./styles";
-
-const attribution = (t: Testimonial) => `${t.name} · ${t.place} · ${t.year}`;
+import Attribution from "../ui/Attribution";
+import { Arrow } from "../ui/cta";
+import { focusDark, textCta } from "./styles";
 
 // Real guest words only (lib/testimonials.json). Hidden when none are published.
 export default function GuestWords({ items }: { items: Testimonial[] }) {
@@ -38,8 +38,15 @@ export default function GuestWords({ items }: { items: Testimonial[] }) {
             <blockquote className="font-display text-[1.625rem] italic leading-[1.35] md:text-4xl lg:text-[2.625rem]">
               {lead.short}
             </blockquote>
-            <figcaption className="text-sm uppercase tracking-[0.2em] text-white/60">
-              {attribution(lead)}
+            <figcaption>
+              <Attribution
+                name={lead.name}
+                place={lead.place}
+                date={lead.when}
+                size="featured"
+                dark
+                className="items-center"
+              />
             </figcaption>
           </figure>
         </FadeIn>
@@ -50,15 +57,15 @@ export default function GuestWords({ items }: { items: Testimonial[] }) {
                 <blockquote className="font-display text-[19px] leading-normal text-white/85">
                   &ldquo;{t.short}&rdquo;
                 </blockquote>
-                <figcaption className="text-sm uppercase tracking-[0.18em] text-white/60">
-                  {attribution(t)}
+                <figcaption>
+                  <Attribution name={t.name} place={t.place} date={t.when} size="featured" dark />
                 </figcaption>
               </figure>
             ))}
           </div>
         )}
         <Link href="/testimonials" className={`${textCta} text-sage hover:text-white ${focusDark}`}>
-          Read Guest Stories <span className={arrow}>&rarr;</span>
+          Read the stories <Arrow />
         </Link>
       </div>
     </section>

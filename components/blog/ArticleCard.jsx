@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import FadeIn from "../FadeIn";
+import { Arrow, ctaType } from "../ui/cta";
 
 function formatDate(dateStr) {
   return new Date(dateStr + "T00:00:00").toLocaleDateString("en-US", {
@@ -41,11 +42,8 @@ export function FeaturedArticleCard({ post, delay = 0 }) {
           <p className="mt-4 text-smoke leading-relaxed line-clamp-2 text-base md:text-lg">
             {post.subtitle ?? post.excerpt}
           </p>
-          <span className="mt-6 inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.15em] text-sage border border-sage/40 px-5 py-2.5 rounded-sm transition-colors duration-300 group-hover:border-sage group-hover:bg-sage group-hover:text-white">
-            Read Article
-            <span className="inline-block transition-transform duration-300 group-hover:translate-x-1.5">
-              &rarr;
-            </span>
+          <span className={`mt-6 inline-flex items-center gap-2 border border-charcoal/30 px-5 py-2.5 ${ctaType} text-charcoal transition-colors duration-300 group-hover:border-bark group-hover:text-bark`}>
+            Read the article <Arrow />
           </span>
         </div>
       </Link>
@@ -84,11 +82,8 @@ export function ArticleCard({ post, delay = 0 }) {
           <p className="mt-3 text-smoke leading-relaxed line-clamp-3">
             {post.subtitle ?? post.excerpt}
           </p>
-          <span className="mt-4 inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.15em] text-sage border border-sage/40 px-5 py-2.5 rounded-sm transition-colors duration-300 group-hover:border-sage group-hover:bg-sage group-hover:text-white">
-            Read Article
-            <span className="inline-block transition-transform duration-300 group-hover:translate-x-1.5">
-              &rarr;
-            </span>
+          <span className={`mt-4 inline-flex items-center gap-2 border border-charcoal/30 px-5 py-2.5 ${ctaType} text-charcoal transition-colors duration-300 group-hover:border-bark group-hover:text-bark`}>
+            Read the article <Arrow />
           </span>
         </div>
       </Link>
