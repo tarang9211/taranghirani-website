@@ -29,7 +29,7 @@ module.exports = {
       },
       fontFamily: {
         display: ["var(--font-display)", "serif"],
-        body: ["var(--font-body)", "Georgia", "serif"],
+        body: ["var(--font-body)", "system-ui", "sans-serif"],
       },
       fontSize: {
         // Every CTA: buttons, arrow links, Subscribe. Sentence case, 17px.
