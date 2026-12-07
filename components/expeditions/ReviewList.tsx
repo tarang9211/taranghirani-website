@@ -71,7 +71,13 @@ export default function ReviewList({
                     &ldquo;{t.short}&rdquo;
                   </blockquote>
                   <figcaption className="mt-auto flex flex-col gap-3">
-                    <Attribution name={t.name} place={t.place} date={t.when} size="featured" dark={dark} />
+                    <Attribution
+                      name={t.name}
+                      place={t.place}
+                      date={t.trip ? `${t.trip.name} · ${t.when}` : t.when}
+                      size="featured"
+                      dark={dark}
+                    />
                     {linkTrips && t.trip && (
                       <Link
                         href={`/destinations/${t.trip.slug}`}

@@ -1,7 +1,7 @@
 import React, { FormEvent, useRef, useState } from "react";
 import Link from "next/link";
 import { WHATSAPP_URL } from "../lib/constants";
-import { Arrow, ctaType } from "./ui/cta";
+import { Arrow, ctaType, focusDual } from "./ui/cta";
 
 type Status = "idle" | "loading" | "success" | "error";
 
@@ -85,9 +85,13 @@ export default function ContactForm({
   theme = "dark",
   subject,
   defaultMessage,
+  tone = "default",
 }: {
   source?: Source;
   theme?: Theme;
+  // "olive": the expeditions pages' accent, boxed fields and the dual focus
+  // ring. Everywhere else keeps the default sage styling.
+  tone?: "default" | "olive";
   // When set, the enquiry is pinned to a fixed subject (e.g. a specific
   // expedition): a hidden field carries it to the API and the freeform
   // "What's this about?" selector is hidden since the subject supersedes it.
@@ -96,27 +100,52 @@ export default function ContactForm({
   defaultMessage?: string;
 }) {
   const isLight = theme === "light";
+  const olive = tone === "olive";
+  // Accent colour for borders, icons and the button on this surface. Full
+  // class names so Tailwind keeps them.
+  const accent = olive
+    ? isLight
+      ? { text: "text-olive-dark", bg: "bg-olive-dark", border: "border-olive-dark", button: "border-olive-dark text-charcoal hover:bg-olive-dark hover:text-white" }
+      : { text: "text-olive", bg: "bg-olive", border: "border-olive", button: "border-olive text-white hover:bg-olive hover:text-charcoal" }
+    : { text: "text-sage", bg: "bg-sage", border: "border-sage", button: "" };
 
   // Theme-aware class fragments. Sage stays the accent (hairline, arrow, focus
   // underline, button border/hover); functional text shifts to charcoal/smoke
   // on light so it stays legible — sage-on-paper fails contrast.
   const labelClass = `block text-sm font-medium uppercase tracking-[0.2em] mb-3 ${
-    isLight ? "text-smoke" : "text-sage/80"
+    isLight ? "text-smoke" : olive ? "text-white/80" : "text-sage/80"
   }`;
-  const baseInputClass = `w-full bg-transparent border-0 border-b px-0 py-3 text-base focus:outline-none focus:ring-0 transition-colors duration-300 disabled:opacity-50 ${
+  // Olive: boxed fields with 3:1 borders and the dual focus ring.
+  const fieldShape = olive
+    ? `border px-4 ${focusDual}`
+    : "border-0 border-b px-0 focus:outline-none focus:ring-0";
+  const baseInputClass = `w-full bg-transparent ${fieldShape} py-3 text-base transition-colors duration-300 disabled:opacity-50 ${
     isLight
       ? "text-charcoal placeholder:text-smoke/50"
-      : "text-white placeholder:text-white/25"
+      : olive
+        ? "text-white placeholder:text-white/50"
+        : "text-white placeholder:text-white/25"
   }`;
-  const normalBorder = isLight ? "border-charcoal/20" : "border-white/15";
+  const normalBorder = olive
+    ? isLight
+      ? "border-charcoal/50"
+      : "border-white/50"
+    : isLight
+      ? "border-charcoal/20"
+      : "border-white/15";
+  const focusBorder = olive
+    ? isLight
+      ? "focus:border-charcoal"
+      : "focus:border-white"
+    : "focus:border-sage";
   const errorBorder = isLight
     ? "border-red-500/70 focus:border-red-500"
     : "border-red-400/70 focus:border-red-400";
   const inputClass = (hasError: boolean) =>
     `${baseInputClass} ${
-      hasError ? errorBorder : `${normalBorder} focus:border-sage`
+      hasError ? errorBorder : `${normalBorder} ${focusBorder}`
     }`;
-  const selectClass = `appearance-none bg-transparent border-0 border-b ${normalBorder} px-0 pr-6 py-3 text-base focus:border-sage focus:outline-none focus:ring-0 transition-colors duration-300 disabled:opacity-50 cursor-pointer ${
+  const selectClass = `appearance-none bg-transparent ${fieldShape} ${normalBorder} ${olive ? "pr-8" : "pr-6"} py-3 text-base ${focusBorder} transition-colors duration-300 disabled:opacity-50 cursor-pointer ${
     isLight ? "text-charcoal" : "text-white"
   }`;
   const optionClass = isLight ? "bg-paper text-charcoal" : "bg-charcoal text-white";
@@ -220,8 +249,8 @@ export default function ContactForm({
   if (status === "success") {
     return (
       <div className="text-center py-12">
-        <div className="mx-auto h-px w-12 bg-sage" />
-        <p className="mt-8 text-sm font-medium uppercase tracking-[0.2em] text-sage">
+        <div className={`mx-auto h-px w-12 ${accent.bg}`} />
+        <p className={`mt-8 text-sm font-medium uppercase tracking-[0.2em] ${accent.text}`}>
           Message Received
         </p>
         <h3
@@ -330,7 +359,7 @@ export default function ContactForm({
             </select>
             <span
               aria-hidden
-              className="pointer-events-none absolute right-0 bottom-3.5 text-sage text-sm"
+              className={`pointer-events-none absolute bottom-3.5 text-sm ${accent.text} ${olive ? "right-3" : "right-0"}`}
             >
               ▾
             </span>
@@ -441,7 +470,7 @@ export default function ContactForm({
             </select>
             <span
               aria-hidden
-              className="pointer-events-none absolute right-0 bottom-3.5 text-sage text-sm"
+              className={`pointer-events-none absolute bottom-3.5 text-sm ${accent.text} ${olive ? "right-3" : "right-0"}`}
             >
               ▾
             </span>
@@ -499,12 +528,14 @@ export default function ContactForm({
         <button
           type="submit"
           disabled={status === "loading"}
-          className={`group inline-flex min-h-[44px] items-center justify-center gap-2 border border-sage px-7 py-3 ${ctaType} transition-colors duration-300 hover:bg-sage hover:text-charcoal disabled:cursor-not-allowed disabled:opacity-50 ${
-            isLight ? "text-charcoal" : "text-sage"
+          className={`group inline-flex min-h-[44px] items-center justify-center gap-2 border px-7 py-3 ${ctaType} transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-50 ${
+            olive
+              ? `${accent.button} ${focusDual}`
+              : `border-sage hover:bg-sage hover:text-charcoal ${isLight ? "text-charcoal" : "text-sage"}`
           }`}
         >
           {status === "loading" ? (
-            <span className="inline-block h-3 w-3 border border-sage border-t-transparent rounded-full animate-spin" />
+            <span className={`inline-block h-3 w-3 border ${accent.border} border-t-transparent rounded-full animate-spin`} />
           ) : (
             <>
               Send enquiry <Arrow />

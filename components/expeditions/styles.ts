@@ -11,6 +11,9 @@ export const buttonDark = `group inline-flex min-h-[44px] items-center justify-c
 // The compact card button from the design: 15px, 10px by 16px, still 44px tall.
 export const buttonDarkSmall = `inline-flex min-h-[44px] items-center justify-center bg-charcoal px-4 py-2.5 font-body text-[15px] font-medium text-white transition-colors duration-300 hover:bg-olive-dark ${focusDual}`;
 
+// Outline twin of buttonDarkSmall, for the secondary card action (waitlist).
+export const buttonOutlineSmall = `inline-flex min-h-[44px] items-center justify-center border border-charcoal px-4 py-2.5 font-body text-[15px] font-medium text-charcoal transition-colors duration-300 hover:border-olive-dark hover:text-olive-dark ${focusDual}`;
+
 // Outline on light surfaces.
 export const buttonOutline = `group inline-flex min-h-[44px] items-center justify-center gap-2 border border-charcoal px-[26px] py-[14px] ${ctaType} text-charcoal transition-colors duration-300 hover:border-olive-dark hover:text-olive-dark ${focusDual}`;
 

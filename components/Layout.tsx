@@ -33,7 +33,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const isGallery = pathname === "/gallery";
   const isBlog = pathname.startsWith("/blog");
   const isContact = pathname === "/contact";
-  const needsTopPadding = !isHome && !isGallery && !isBlog && !isContact;
+  const isTrip = pathname === "/destinations/[slug]";
+  const needsTopPadding =
+    !isHome && !isGallery && !isBlog && !isContact && !isTrip;
 
   return (
     <div
@@ -45,7 +47,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       >
         Skip to content
       </a>
-      <Navbar />
+      {/* Trip pages hide the navbar on scroll so the section menu has room. */}
+      <Navbar hideOnScroll={pathname === "/destinations/[slug]"} />
       <main id="main" className={`flex-grow ${needsTopPadding ? "pt-24" : ""}`}>
         {children}
       </main>

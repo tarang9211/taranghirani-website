@@ -23,7 +23,6 @@ export type Research = {
 
 export type Copy = {
   metaLead: string;
-  heroLine: string;
   intro: string[];
   why: string[];
   howTheDaysRun: string[];
@@ -52,7 +51,6 @@ const RESEARCH_SCHEMA = object({
 
 const COPY_SCHEMA = object({
   metaLead: str,
-  heroLine: str,
   intro: strs,
   why: strs,
   howTheDaysRun: strs,
@@ -107,17 +105,15 @@ Use only facts from "trip" and "research". Do not invent numbers, dates,
 prices, lodges, activities or wildlife sightings. If a fact is not there,
 leave it out.
 
-Match the voice of "toneExamples": warm, personal, written by Tarang to a
-guest, "I" for Tarang and "we" for the group. The rules below win over the
-examples where they differ.
+Match the voice of "toneExamples": warm and personal, written to a guest.
+Use "we" for the hosts and the group; never "I", "me" or "my". Phrase things
+positively. The rules below win over the examples where they differ.
 
 Fields:
 - metaLead: the search result description, 110 characters or fewer. Name the
-  trip length, the place and the main draw, e.g. "A 4-day wildlife photography
-  expedition in Panna, Madhya Pradesh, with 6 safaris and in-field guidance."
-- heroLine: short facts joined with " · ", e.g. "3 nights / 4 days · 6
-  safaris · Limited seats · Price on enquiry (twin sharing)". Take it from the
-  trip summary and price.
+  place and the main draw, but not the trip length (it varies by departure),
+  e.g. "A safari and photography expedition in Panna, Madhya Pradesh, with
+  in-field guidance."
 - intro: 2 paragraphs. What the expedition is, who it is for, how it helps a
   beginner make better photographs.
 - why: 2 paragraphs about the place: landscape, flora, fauna, history, and

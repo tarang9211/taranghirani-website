@@ -61,7 +61,7 @@ export default function UpcomingExpeditions() {
                     })()}
                   </p>
                   <p className="mt-3 text-base leading-[1.75] text-smoke md:text-lg">
-                    {dest.summary}
+                    {dest.tagline}
                   </p>
                   <span
                     className={`mt-8 inline-flex items-center gap-2 border-b border-charcoal/30 pb-1 ${ctaType} text-charcoal transition-colors duration-300 group-hover:border-bark group-hover:text-bark`}
