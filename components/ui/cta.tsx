@@ -36,3 +36,8 @@ export const buttonOutlineOnDark = `${button} border-white/50 text-white hover:b
 // so the outline hover uses bark, its darker tint.
 export const buttonSolidOnLight = `${button} border-charcoal bg-charcoal text-white hover:border-bark hover:bg-bark`;
 export const buttonOutlineOnLight = `${button} border-charcoal text-charcoal hover:border-bark hover:text-bark`;
+
+// Dual focus ring from the expedition pages handoff: a 2px white outline over
+// a 4px charcoal ring, so it shows on light and dark sections alike.
+export const focusDual =
+  "focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-white focus-visible:ring-4 focus-visible:ring-charcoal";

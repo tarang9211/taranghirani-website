@@ -28,6 +28,9 @@ export interface Departure {
 export interface Destination {
   slug: string; // detail page lives at /destinations/<slug>
   name: string; // "Panna"
+  // Trip name shown as the card and hero title ("Beyond the Ken"). Optional:
+  // parks without one fall back to `name`.
+  tripName?: string;
   country: Country;
   location: string; // "Panna, Madhya Pradesh"
   summary: string;
@@ -176,6 +179,13 @@ export function visibleDepartures(dest: Destination): Departure[] {
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
 }
 
+// The departure a card should lead with: the first open one, else the first
+// visible one (sold out). Undefined when every departure has expired.
+export function nextDeparture(dest: Destination): Departure | undefined {
+  const visible = visibleDepartures(dest);
+  return visible.find((d) => d.status === "open") ?? visible[0];
+}
+
 export function activeDestinations(): Destination[] {
   return DESTINATIONS.filter((d) => visibleDepartures(d).length > 0);
 }
@@ -191,4 +201,14 @@ export function destinationsByCountry(): {
     country,
     items: active.filter((d) => d.country === country),
   })).filter((group) => group.items.length > 0);
+}
+
+// Nights between arrival and departure, computed from the dates (never
+// stored): Nov 26–29 is 3 nights.
+export function tripNights(dep: Departure): number {
+  const s = parseISO(dep.startDate);
+  const e = parseISO(dep.endDate);
+  return Math.round(
+    (Date.UTC(e.y, e.m - 1, e.d) - Date.UTC(s.y, s.m - 1, s.d)) / 86_400_000,
+  );
 }

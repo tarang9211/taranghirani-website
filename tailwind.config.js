@@ -26,6 +26,13 @@ module.exports = {
         forest: "#182D09",
         // Burnt orange for the sold-out departure band. White text is ~4.9:1.
         rust: "#B5541C",
+        // Expedition pages accent (handoff Dec 2026, pending Tarang's
+        // approval). olive: icons, borders and short rules on dark (7.7:1 on
+        // charcoal). olive-dark: accent text and icons on light (5.9:1 on
+        // paper). Sage stays as the site-wide accent elsewhere.
+        olive: { DEFAULT: "#9AA85C", dark: "#556426" },
+        // Form input borders on light surfaces: 3.7:1 on white (WCAG 1.4.11).
+        field: "#858585",
       },
       fontFamily: {
         display: ["var(--font-display)", "serif"],

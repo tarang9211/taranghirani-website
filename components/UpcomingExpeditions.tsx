@@ -52,7 +52,7 @@ export default function UpcomingExpeditions() {
                   <h3
                     className={`mt-5 font-display text-2xl font-semibold tracking-tight md:text-3xl ${titleColor}`}
                   >
-                    Wildlife Photography Expedition in {dest.name}
+                    {dest.tripName ?? dest.name}
                   </h3>
                   <p className="mt-4 text-base text-charcoal/85 md:text-lg">
                     {(() => {

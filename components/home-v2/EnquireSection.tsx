@@ -12,7 +12,12 @@ import { container } from "./styles";
 const chip =
   "inline-flex min-h-[44px] items-center gap-2.5 border border-white/30 px-[18px] py-3 text-sm text-white transition-colors duration-300 hover:border-sage hover:text-sage focus:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2 focus-visible:ring-offset-forest";
 
-export default function EnquireSection() {
+export default function EnquireSection({
+  source = "home",
+}: {
+  // Tags the lead in the enquiry email. Defaults to the home page.
+  source?: "home" | "workshops";
+} = {}) {
   return (
     <section
       id="enquire"
@@ -51,7 +56,7 @@ export default function EnquireSection() {
           </p>
         </div>
         <div className="flex-[2_1_520px]">
-          <ContactForm source="home" theme="dark" />
+          <ContactForm source={source} theme="dark" />
         </div>
       </div>
     </section>

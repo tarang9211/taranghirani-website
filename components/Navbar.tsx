@@ -156,14 +156,14 @@ const Navbar: React.FC = () => {
                           <Link
                             key={d.slug}
                             href={`/destinations/${d.slug}`}
-                            className="block rounded px-3 py-2 transition-colors hover:bg-paper"
+                            className="group/item flex min-h-[44px] items-center px-3 py-2"
                             aria-current={
                               pathname === `/destinations/${d.slug}`
                                 ? "page"
                                 : undefined
                             }
                           >
-                            <span className="block font-display text-sm text-charcoal">
+                            <span className="block font-display text-sm text-charcoal decoration-1 underline-offset-4 group-hover/item:underline group-focus-visible/item:underline group-aria-[current=page]/item:underline">
                               {d.location}
                             </span>
                           </Link>

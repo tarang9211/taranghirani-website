@@ -1,21 +1,53 @@
+// The expeditions listing. Every trip fact comes from lib/destinations.json
+// (through lib/expeditions.ts) and every quote from lib/testimonials.json.
+// Chain: country -> parks (destinations) -> experiences (departures) ->
+// reviews (testimonials linked to a park by workshopHref).
+//
+// Left out until the data exists (see the handoff's missing-data log): trip
+// names, booking deadlines, the waitlist target, "Something Special", the
+// Asili Private band, "What every expedition keeps" and the questions list.
+
+import Link from "next/link";
+import {
+  Bed,
+  CalendarCheck,
+  Camera,
+  FileText,
+  Footprints,
+  MessageCircle,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 import PageMeta from "../components/PageMeta";
-import Image from "next/image";
 import FadeIn from "../components/FadeIn";
-import { Arrow, buttonOutlineOnDark, focusDark } from "../components/ui/cta";
-import ContactLinks from "../components/ContactLinks";
-import ContactForm from "../components/ContactForm";
-import UpcomingExpeditions from "../components/UpcomingExpeditions";
+import HeroImage from "../components/ui/HeroImage";
+import FieldNotes from "../components/home-v2/FieldNotes";
+import EnquireSection from "../components/home-v2/EnquireSection";
+import DepartureCard, {
+  DepartureCardData,
+} from "../components/expeditions/DepartureCard";
+import ReviewList, { ReviewData } from "../components/expeditions/ReviewList";
+import {
+  buttonLight,
+  buttonOutlineLight,
+  sectionHeading,
+  textLink,
+} from "../components/expeditions/styles";
+import { Arrow } from "../components/ui/cta";
 import { ORGANIZATION_REF, SITE_URL } from "../lib/constants";
+import {
+  DESTINATIONS,
+  activeDestinations,
+  formatDateRangeLong,
+  tripNights,
+  visibleDepartures,
+} from "../lib/expeditions";
 
-const CLOUDINARY_BASE =
-  "https://res.cloudinary.com/duiyn8wll/image/upload/f_auto,q_auto";
+import { featuredTestimonials } from "../lib/testimonials";
 
-const IMG = {
-  hero: `${CLOUDINARY_BASE}/_Z9_20251231_TMH_2311_wm_wyiafz`,
-  break1: `${CLOUDINARY_BASE}/DSC_0959_hshxmc`,
-  break2: `${CLOUDINARY_BASE}/DSC_3494_wm_uyx33k`,
-  break3: `${CLOUDINARY_BASE}/_Z9_20260212_083717_TMH_wm_rbn0iq`,
-  portrait: `${CLOUDINARY_BASE}/8ec3734c-a6c3-4e67-af27-85fe20e6dabe_z8zwst`,
+const HERO = {
+  publicId: "_Z9_20251231_TMH_2311_wm_wyiafz",
+  alt: "Wildlife scene at dawn, photographed during a field expedition",
 };
 
 const PAGE_URL = `${SITE_URL}/destinations`;
@@ -25,57 +57,140 @@ const PAGE_DESCRIPTION =
 const OG_IMAGE =
   "https://res.cloudinary.com/duiyn8wll/image/upload/w_1200,h_630,c_fill,f_jpg,q_auto/DSC_0959_hshxmc";
 
-const JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "Service",
-  name: "Wildlife Photography Expeditions",
-  serviceType: "Wildlife photography expedition",
-  provider: ORGANIZATION_REF,
-  areaServed: [
-    { "@type": "Place", name: "Tadoba, India" },
-    { "@type": "Place", name: "Bandhavgarh, India" },
-    { "@type": "Place", name: "Kanha, India" },
-    { "@type": "Place", name: "Panna, India" },
-    { "@type": "Place", name: "Tanzania" },
-    { "@type": "Place", name: "Zambia" },
-    { "@type": "Place", name: "Botswana" },
-  ],
-  description: PAGE_DESCRIPTION,
-  url: PAGE_URL,
-  image: OG_IMAGE,
-};
-
-const DAY = [
+// Payment steps, word for word from the trip pages and /terms (section 5).
+const BOOKING_STEPS = [
   {
-    n: "01",
-    title: "Before dawn",
-    body: "Out before the light. In the jeep, settings come up first. How to read the first light, when to push ISO, how to expose for the shot you already have in your head.",
+    Icon: MessageCircle,
+    title: "Send an enquiry",
+    body: "Every message is read personally and answered within 48 hours.",
   },
   {
-    n: "02",
-    title: "Morning drive",
-    body: "First light through midmorning. Coaching in the moment, between sightings. The aim is not just to come back with frames, but to come back with frames you chose.",
+    Icon: ShieldCheck,
+    title: "Pay the advance",
+    body: "A 50% advance confirms your seat.",
   },
   {
-    n: "03",
-    title: "Late morning",
-    body: "Back at the lodge. Breakfast and a quiet hour. We look at what came home, talk about what worked and what you want to try differently.",
+    Icon: CalendarCheck,
+    title: "Pay the balance",
+    body: "The balance is due 45 days before the trip starts.",
   },
   {
-    n: "04",
-    title: "Evening drive",
-    body: "Out again as the light changes. Different behaviour, different colour, often the best hour of the day.",
-  },
-  {
-    n: "05",
-    title: "Late evening",
-    body: "Back at the lodge. Fundamentals when they come up. Composition, light, behaviour, processing. Whatever the day raised.",
+    Icon: FileText,
+    title: "Booking close to the date",
+    body: "If you book less than 45 days before the trip, the full amount is due at booking.",
   },
 ];
 
-export default function ExpeditionsPage() {
+
+// "What every Asili expedition keeps": brand copy approved by Tarang (7 Dec 2026).
+const PROMISES = [
+  {
+    Icon: Footprints,
+    title: "Hosted in person",
+    text: "Tarang tracks in India himself, reading pugmarks, alarm calls and terrain to find the wildlife.",
+  },
+  {
+    Icon: Users,
+    title: "Small by design",
+    text: "Three to six guests. Everyone gets a good seat in the jeep, and the day can bend around what the forest is doing.",
+  },
+  {
+    Icon: Bed,
+    title: "Handpicked stays",
+    text: "Every lodge and rest house is chosen after researching where the wildlife moves that month, and we have stayed in each one ourselves.",
+  },
+  {
+    Icon: Camera,
+    title: "Fieldcraft",
+    text: "Bring a camera or simply watch. Help with light, settings and editing is there when you ask for it.",
+  },
+];
+
+interface Props {
+  seasonTitle: string;
+  departures: DepartureCardData[];
+  reviews: ReviewData[];
+  areaServed: string[];
+}
+
+// "The 2027 Season" or, across a new year, "The 2026–27 Season".
+function seasonTitle(years: number[]): string {
+  if (years.length === 0) return "Upcoming Departures";
+  const first = Math.min(...years);
+  const last = Math.max(...years);
+  return first === last
+    ? `The ${first} Season`
+    : `The ${first}–${String(last).slice(-2)} Season`;
+}
+
+export async function getStaticProps(): Promise<{ props: Props }> {
+  const active = activeDestinations();
+
+  const departures = active
+    .flatMap((d) =>
+      visibleDepartures(d).map((dep) => ({
+        startDate: dep.startDate,
+        card: {
+          id: dep.id,
+          destinationName: d.name,
+          ...(d.tripName ? { tripName: d.tripName } : {}),
+          destinationSlug: d.slug,
+          dates: formatDateRangeLong(dep),
+          nights: tripNights(dep),
+          maxParticipants: dep.maxParticipants,
+          soldOut: dep.status === "sold-out",
+        },
+      })),
+    )
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+  const years = departures.map((d) => Number(d.startDate.slice(0, 4)));
+
+
+  const reviews: ReviewData[] = featuredTestimonials(3).map((t) => {
+    const park = DESTINATIONS.find(
+      (d) => `/destinations/${d.slug}` === t.workshopHref,
+    );
+    return {
+      id: t.id,
+      name: t.name,
+      place: t.place,
+      when: t.when,
+      short: t.short,
+      ...(park ? { trip: { slug: park.slug, name: park.name } } : {}),
+    };
+  });
+
+  return {
+    props: {
+      seasonTitle: seasonTitle(years),
+      departures: departures.map((d) => d.card),
+      reviews,
+      areaServed: active.map((d) => `${d.name}, ${d.country}`),
+    },
+  };
+}
+
+export default function ExpeditionsPage({
+  seasonTitle,
+  departures,
+  reviews,
+  areaServed,
+}: Props) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "Wildlife Photography Expeditions",
+    serviceType: "Wildlife photography expedition",
+    provider: ORGANIZATION_REF,
+    areaServed: areaServed.map((name) => ({ "@type": "Place", name })),
+    description: PAGE_DESCRIPTION,
+    url: PAGE_URL,
+    image: OG_IMAGE,
+  };
+
   return (
-    <>
+    <div className="bg-paper text-charcoal">
       <PageMeta
         title={PAGE_TITLE}
         description={PAGE_DESCRIPTION}
@@ -83,354 +198,169 @@ export default function ExpeditionsPage() {
       >
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </PageMeta>
 
       {/* HERO */}
-      <section className="relative">
-        <div className="relative min-h-[80vh] w-full overflow-hidden md:h-[calc(100vh-6rem)] md:min-h-0">
-          <Image
-            priority
-            src={IMG.hero}
-            alt="Wildlife scene at dawn, photographed during a field expedition"
-            fill
-            sizes="100vw"
-            className="animate-slow-zoom object-cover object-[30%_center] md:object-center"
-          />
-          {/* Gradient overlay for legibility */}
-          <div className="absolute inset-0 bg-gradient-to-t from-charcoal/80 via-charcoal/30 to-charcoal/10" />
-
-          {/* Text, anchored to bottom-left */}
-          <div className="absolute inset-0 flex items-end">
-            <div className="w-full px-6 pb-14 md:px-12 md:pb-20 lg:px-20 lg:pb-24">
-              <div className="max-w-3xl">
-                <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight text-white md:text-6xl lg:text-7xl">
-                  Wildlife photography, learned in the field.
-                </h1>
-                <p className="mt-6 max-w-xl text-base leading-[1.75] text-white/85 md:mt-8 md:text-lg">
-                  Days in the field with a working photographer and
-                  expedition leader. India and Africa. Small groups and
-                  one to one.
-                </p>
-                <a
-                  href="#expeditions"
-                  className={`${buttonOutlineOnDark} mt-10 md:mt-12 ${focusDark}`}
-                >
+      <header className="relative flex min-h-[78svh] flex-col justify-end overflow-hidden bg-charcoal md:min-h-[min(84svh,820px)]">
+        <HeroImage
+          publicId={HERO.publicId}
+          alt={HERO.alt}
+          className="object-center animate-slow-zoom motion-reduce:animate-none"
+        />
+        {/* Overlays from the handoff: top 0.78, bottom 0.92, left 0.8 to 0 at 75% */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,8,0.78)_0%,rgba(8,8,8,0)_30%,rgba(8,8,8,0)_50%,rgba(8,8,8,0.92)_100%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,8,8,0.8)_0%,rgba(8,8,8,0)_75%)]"
+        />
+        <div className="relative z-10 mx-auto w-full max-w-[1360px] px-6 pb-16 pt-32 md:px-10 md:pb-20">
+          <div className="flex max-w-[760px] flex-col gap-7">
+            <h1 className="font-display text-[2.75rem] font-medium leading-[1.02] tracking-[-0.01em] text-white md:text-[4.25rem] lg:text-[5rem]">
+              Wildlife photography, learned in the field.
+            </h1>
+            <p className="max-w-[560px] text-[17px] leading-[1.65] text-white/85 md:text-lg">
+              Days in the field with a working photographer and expedition
+              leader. India and Africa. Small groups and one to one.
+            </p>
+            <div className="mt-2 flex flex-wrap gap-4">
+              {departures.length > 0 && (
+                <a href="#season" className={buttonLight}>
                   See upcoming dates <Arrow />
                 </a>
-              </div>
+              )}
+              <a href="#enquire" className={buttonOutlineLight}>
+                Begin a conversation <Arrow />
+              </a>
             </div>
           </div>
         </div>
-      </section>
+      </header>
 
-      {/* OPENING STATEMENT */}
-      <section className="bg-paper pt-32 pb-32 md:pt-48 md:pb-48">
-        <div className="mx-auto max-w-4xl px-6 md:px-12">
-          <FadeIn>
-            <p className="text-center font-display text-3xl font-normal leading-[1.2] tracking-tight text-charcoal md:text-4xl lg:text-5xl">
-              Field days to ensure you leave with frames you are proud of.
-            </p>
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* IMAGE BREAK 1 */}
-      <section aria-hidden>
-        <div className="relative aspect-[3/2] w-full overflow-hidden md:aspect-[21/9]">
-          <Image
-            src={IMG.break1}
-            alt=""
-            fill
-            sizes="100vw"
-            className="object-cover"
-          />
-        </div>
-      </section>
-
-      {/* THE DAY */}
-      <section className="bg-paper py-32 md:py-48">
-        <div className="mx-auto max-w-7xl px-6 md:px-12 lg:px-20">
-          <FadeIn>
-            <div className="mb-20 text-center md:mb-28">
-              <p className="text-sm font-medium uppercase tracking-[0.3em] text-bark">
-                A day on an expedition
-              </p>
-              <h2 className="mt-6 font-display text-3xl font-semibold tracking-tight text-charcoal md:text-5xl lg:text-6xl">
-                The rhythm of a day.
+      {/* THE SEASON: one card per visible departure */}
+      {departures.length > 0 && (
+        <section
+          id="season"
+          aria-labelledby="season-heading"
+          className="scroll-mt-24 bg-parchment"
+        >
+          <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-12 px-6 py-24 md:px-10 md:py-32">
+            <div className="flex flex-col gap-5">
+              <h2 id="season-heading" className={sectionHeading}>
+                {seasonTitle}
               </h2>
             </div>
-          </FadeIn>
-
-          <div className="mx-auto max-w-3xl space-y-16 md:space-y-20">
-            {DAY.map(({ n, title, body }, i) => (
-              <FadeIn key={n} delay={i * 80}>
-                <div className="grid grid-cols-[auto_1fr] gap-6 md:gap-12">
-                  <span className="pt-2 font-display text-sm tracking-[0.2em] text-bark md:text-base">
-                    {n}
-                  </span>
-                  <div>
-                    <h3 className="font-display text-xl font-semibold tracking-tight text-charcoal md:text-2xl">
-                      {title}
-                    </h3>
-                    <p className="mt-4 text-base leading-[1.85] text-smoke md:text-lg">
-                      {body}
-                    </p>
-                  </div>
-                </div>
-              </FadeIn>
-            ))}
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {departures.map((d, i) => (
+                <li key={`${d.destinationSlug}-${d.id}`}>
+                  <FadeIn delay={i * 80} className="h-full">
+                    <DepartureCard
+                      data={d}
+                      title="destination"
+                      linkTitle
+                      holdHref={`/destinations/${d.destinationSlug}#enquire`}
+                    />
+                  </FadeIn>
+                </li>
+              ))}
+            </ul>
+            <p className="text-[15px] text-smoke">
+              Prices on request. Every itinerary is sent personally, with lodge
+              details and payment terms.
+            </p>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* IMAGE BREAK 2 */}
-      <section aria-hidden>
-        <div className="relative aspect-[3/2] w-full overflow-hidden md:aspect-[21/9]">
-          <Image
-            src={IMG.break2}
-            alt=""
-            fill
-            sizes="100vw"
-            className="object-cover"
-          />
-        </div>
-      </section>
-
-      {/* WHERE */}
-      <section className="bg-paper py-32 md:py-48">
-        <div className="mx-auto max-w-7xl px-6 md:px-12 lg:px-20">
-          <FadeIn>
-            <div className="mb-20 text-center md:mb-28">
-              <p className="text-sm font-medium uppercase tracking-[0.3em] text-bark">
-                Where it happens
-              </p>
-              <h2 className="mt-6 font-display text-3xl font-semibold tracking-tight text-charcoal md:text-5xl lg:text-6xl">
-                India, and beyond.
-              </h2>
-            </div>
-          </FadeIn>
-
-          <FadeIn>
-            <div className="mx-auto grid max-w-3xl grid-cols-2 gap-12 md:gap-24">
-              <div>
-                <p className="text-sm font-medium uppercase tracking-[0.25em] text-bark">
-                  India
-                </p>
-                <ul className="mt-6 space-y-3 font-display text-xl text-charcoal md:text-2xl">
-                  <li>Tadoba</li>
-                  <li>Bandhavgarh</li>
-                  <li>Kanha</li>
-                  <li>Panna</li>
-                </ul>
-              </div>
-              <div>
-                <p className="text-sm font-medium uppercase tracking-[0.25em] text-bark">
-                  Africa
-                </p>
-                <ul className="mt-6 space-y-3 font-display text-xl text-charcoal md:text-2xl">
-                  <li>Tanzania</li>
-                  <li>Zambia</li>
-                  <li>Botswana</li>
-                </ul>
-              </div>
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* WHAT IS ARRANGED */}
-      <section className="bg-paper pb-32 md:pb-48">
-        <div className="mx-auto max-w-5xl px-6 md:px-12 lg:px-20">
-          <FadeIn>
-            <div className="mx-auto h-px w-12 bg-sage" />
-          </FadeIn>
-          <FadeIn>
-            <div className="mt-20 grid items-start gap-12 md:mt-28 md:grid-cols-2 md:gap-24">
-              <div>
-                <p className="text-sm font-medium uppercase tracking-[0.3em] text-bark">
-                  What is arranged
-                </p>
-                <h2 className="mt-6 font-display text-2xl font-semibold tracking-tight text-charcoal md:text-3xl lg:text-4xl">
-                  Everything.
-                </h2>
-              </div>
-              <p className="text-base leading-[1.85] text-smoke md:text-lg">
-                Safaris, accommodation, every drive. So you can focus on
-                your craft.
-              </p>
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* FORMAT */}
-      <section className="bg-paper pb-32 md:pb-48">
-        <div className="mx-auto max-w-5xl px-6 md:px-12 lg:px-20">
-          <FadeIn>
-            <div className="grid items-start gap-12 md:grid-cols-2 md:gap-24">
-              <div>
-                <p className="text-sm font-medium uppercase tracking-[0.3em] text-bark">
-                  The format
-                </p>
-                <h2 className="mt-6 font-display text-2xl font-semibold tracking-tight text-charcoal md:text-3xl lg:text-4xl">
-                  Built around you, not a calendar.
-                </h2>
-              </div>
-              <p className="text-base leading-[1.85] text-smoke md:text-lg">
-                Trips run between four days and a week. Small groups or one to
-                one. Dates and location chosen around the season and the
-                participants. Pricing on enquiry.
-              </p>
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* IMAGE BREAK 3 */}
-      <section aria-hidden>
-        <div className="relative aspect-[3/2] w-full overflow-hidden md:aspect-[21/9]">
-          <Image
-            src={IMG.break3}
-            alt=""
-            fill
-            sizes="100vw"
-            className="object-cover"
-          />
-        </div>
-      </section>
-
-      {/* WHAT YOU TAKE WITH YOU */}
-      <section className="bg-paper py-32 md:py-48">
-        <div className="mx-auto max-w-3xl px-6 text-center md:px-12">
-          <FadeIn>
-            <p className="text-sm font-medium uppercase tracking-[0.3em] text-bark">
-              What you take with you
-            </p>
-            <h2 className="mt-6 font-display text-3xl font-semibold leading-[1.1] tracking-tight text-charcoal md:text-5xl lg:text-6xl">
-              Frames you will print. Experiences to bring you back.
-            </h2>
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* ABOUT TARANG */}
-      <section className="bg-paper pb-32 md:pb-48">
-        <div className="mx-auto max-w-6xl px-6 md:px-12 lg:px-20">
-          <FadeIn>
-            <div className="grid items-start gap-12 md:grid-cols-12 md:gap-16 lg:gap-20">
-              <div className="md:col-span-5">
-                <div className="relative aspect-[3/4] w-full overflow-hidden">
-                  <Image
-                    src={IMG.portrait}
-                    alt="Tarang Hirani beside his framed work at an exhibition"
-                    fill
-                    sizes="(min-width: 768px) 40vw, 100vw"
-                    className="object-cover"
-                  />
-                </div>
-              </div>
-
-              <div className="md:col-span-7">
-                <p className="text-sm font-medium uppercase tracking-[0.3em] text-bark">
-                  About Tarang
-                </p>
-                <h2 className="mt-6 font-display text-3xl font-semibold leading-[1.1] tracking-tight text-charcoal md:text-4xl lg:text-5xl">
-                  The person you will spend a week with.
-                </h2>
-
-                <div className="mt-10 space-y-6 text-base leading-[1.85] text-smoke md:text-lg">
-                  <p>
-                    I am a wildlife photographer based in India. I spend
-                    most of the year in the field, leading small
-                    expeditions across the tiger reserves of central India
-                    and into Africa.
-                  </p>
-                  <p>
-                    What I care about, more than any frame I have made, is
-                    the work done in the jeep. The hour before a sighting.
-                    The hour after. The conversation over dinner about why
-                    a frame did, or did not, work.
-                  </p>
-                  <p>
-                    These expeditions are the part of my practice I enjoy
-                    most.
-                  </p>
-                </div>
-
-                <div className="mt-14 h-px w-12 bg-sage/60 md:mt-16" />
-
-                <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-12">
-                  <div>
-                    <p className="text-sm font-medium uppercase tracking-[0.25em] text-bark">
-                      Awards &amp; Recognitions
-                    </p>
-                    <ul className="mt-4 space-y-2 font-display text-base text-charcoal">
-                      <li>INW Awards</li>
-                      <li>Nikon India</li>
-                    </ul>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium uppercase tracking-[0.25em] text-bark">
-                      Exhibitions
-                    </p>
-                    <ul className="mt-4 space-y-2 font-display text-base text-charcoal">
-                      <li>ICCR Kolkata</li>
-                      <li>Bharat Art Conclave, Delhi</li>
-                      <li>Karnataka Chitrakala Parishath, Bangalore</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* UPCOMING EXPEDITIONS */}
-      <UpcomingExpeditions />
-
-      {/* BEGIN */}
+      {/* WHAT EVERY EXPEDITION KEEPS */}
       <section
-        id="begin"
-        className="scroll-mt-24 border-t border-charcoal/10 bg-paper py-32 md:py-48"
+        aria-labelledby="promises-heading"
+        className="bg-charcoal text-white"
       >
-        <div className="mx-auto max-w-2xl px-6 md:px-12">
-          <FadeIn>
-            <div className="text-center">
-              <p className="text-sm font-medium uppercase tracking-[0.3em] text-bark">
-                Enquire
-              </p>
-              <h2 className="mt-6 font-display text-3xl font-semibold tracking-tight text-charcoal md:text-5xl lg:text-6xl">
-                One message. The rest is arranged.
-              </h2>
-              <p className="mt-10 text-base leading-[1.85] text-smoke md:text-lg">
-                Tell me where you would like to go and what you hope to make. I
-                read every message and reply within 48 hours.
-              </p>
-            </div>
-
-            <div className="mt-14 md:mt-16">
-              <ContactForm source="workshops" theme="light" />
-            </div>
-          </FadeIn>
-
-          <FadeIn delay={200}>
-            <div className="mt-20 md:mt-24 flex items-center justify-center gap-4">
-              <span className="h-px w-12 bg-charcoal/10" />
-              <span className="text-sm text-smoke uppercase tracking-[0.2em]">
-                Or reach out directly
-              </span>
-              <span className="h-px w-12 bg-charcoal/10" />
-            </div>
-
-            <div className="mt-10 md:mt-12">
-              <ContactLinks theme="light" layout="row" showLabels />
-            </div>
-          </FadeIn>
+        <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-14 px-6 py-24 md:px-10 md:py-[140px]">
+          <h2
+            id="promises-heading"
+            className="max-w-[760px] font-display text-[2.25rem] font-medium leading-[1.1] tracking-[-0.01em] text-white md:text-[3.25rem]"
+          >
+            What every Asili expedition{" "}
+            <span className="font-normal italic">keeps.</span>
+          </h2>
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {PROMISES.map(({ Icon, title, text }, i) => (
+              <li key={title}>
+                <FadeIn
+                  delay={i * 80}
+                  className="flex h-full flex-col gap-3 border-t border-white/[0.12] pr-7 pt-8"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-[52px] w-[52px] shrink-0 items-center justify-center border border-olive/45 text-olive"
+                  >
+                    <Icon size={24} strokeWidth={1.5} />
+                  </span>
+                  <h3 className="font-display text-[22px] font-medium text-white">
+                    {title}
+                  </h3>
+                  <p className="text-[17px] leading-[1.65] text-white/70">
+                    {text}
+                  </p>
+                </FadeIn>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
-    </>
+
+      {/* IN THEIR WORDS */}
+      <ReviewList
+        id="reviews"
+        heading="In their words"
+        items={reviews}
+        linkTrips
+        showAllLink
+        rule={false}
+        tone="light"
+      />
+
+      {/* HOW BOOKING WORKS */}
+      <section
+        aria-labelledby="booking-heading"
+        className="border-t border-charcoal/10 bg-paper"
+      >
+        <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-12 px-6 py-24 md:px-10 md:py-32">
+          <div className="flex flex-col gap-5">
+            <h2 id="booking-heading" className={sectionHeading}>
+              How booking works
+            </h2>
+          </div>
+          <ol className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+            {BOOKING_STEPS.map(({ Icon, title, body }) => (
+              <li key={title} className="flex flex-col gap-4">
+                <span
+                  aria-hidden="true"
+                  className="flex h-[52px] w-[52px] items-center justify-center border border-olive-dark text-olive-dark"
+                >
+                  <Icon size={22} strokeWidth={1.5} />
+                </span>
+                <h3 className="font-display text-[22px] font-medium leading-tight">
+                  {title}
+                </h3>
+                <p className="leading-[1.65] text-smoke">{body}</p>
+              </li>
+            ))}
+          </ol>
+          <Link href="/terms" className={`${textLink} self-start`}>
+            Read the terms and conditions <Arrow />
+          </Link>
+        </div>
+      </section>
+
+      <FieldNotes />
+      <EnquireSection source="workshops" />
+    </div>
   );
 }

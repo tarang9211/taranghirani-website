@@ -99,6 +99,13 @@ export function featuredTestimonials(limit = 3): Testimonial[] {
   return (featured.length > 0 ? featured : published).slice(0, limit);
 }
 
+// Published reviews of one park: entries whose workshopHref is that
+// destination's page. A review's country is read from its park.
+export function testimonialsForDestination(slug: string): Testimonial[] {
+  const href = `/destinations/${slug}`;
+  return publishedTestimonials().filter((t) => t.workshopHref === href);
+}
+
 // Regions with at least one published story, in display order. Drives the
 // filter buttons so a region with no stories never gets a dead button.
 export function testimonialRegions(): Region[] {

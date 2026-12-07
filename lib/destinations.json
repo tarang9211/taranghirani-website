@@ -2,6 +2,7 @@
   {
     "slug": "panna",
     "name": "Panna",
+    "tripName": "Beyond the Ken",
     "country": "India",
     "location": "Panna, MP",
     "summary": "3 nights / 4 days · 5 safaris · Price on enquiry (single room). Limited seats, first come, first served.",
@@ -23,6 +24,13 @@
         "status": "sold-out",
         "maxParticipants": 6,
         "seasonNote": "The heart of Panna's winter, with crisp, misty mornings and wildlife increasingly drawn to the Ken as the forest dries."
+      },
+      {
+        "id": "apr-2027",
+        "startDate": "2027-04-07",
+        "endDate": "2027-04-11",
+        "status": "open",
+        "maxParticipants": 3
       }
     ],
     "page": {
@@ -194,6 +202,7 @@
   {
     "slug": "jim-corbett",
     "name": "Jim Corbett",
+    "tripName": "Between Trumpets and Roars",
     "country": "India",
     "location": "Jim Corbett, Uttarakhand",
     "summary": "4 nights / 5 days · 6 safaris · Accommodation in the core zone · Price on enquiry (twin sharing). Limited seats, first come, first served.",
@@ -202,8 +211,8 @@
     "departures": [
       {
         "id": "mar-2027",
-        "startDate": "2027-03-04",
-        "endDate": "2027-03-08",
+        "startDate": "2027-03-03",
+        "endDate": "2027-03-07",
         "status": "open",
         "maxParticipants": 6
       }
@@ -368,6 +377,7 @@
   {
     "slug": "kanha",
     "name": "Kanha",
+    "tripName": "Under the Sal",
     "country": "India",
     "location": "Kanha, MP",
     "summary": "4 nights / 5 days · 6 safaris · Price on enquiry. Only 3 seats, first come, first served.",
