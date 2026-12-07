@@ -1,19 +1,52 @@
+// One template for every destination (park) at /destinations/<slug>.
+// Every trip fact comes from lib/destinations.json; reviews are the published
+// testimonials whose workshopHref is this page. Sections whose data does not
+// exist yet (highlights with titles, photography, where you stay, trip name)
+// are left out until the fields are approved and added.
+
 import { useState } from "react";
 import type { GetStaticPaths, GetStaticProps } from "next";
-import PageMeta from "../../components/PageMeta";
 import Image from "next/image";
 import Link from "next/link";
-import { Arrow, ctaType } from "../../components/ui/cta";
-import { Phone, MessageCircle, Mail, Instagram } from "lucide-react";
+import {
+  Bed,
+  Binoculars,
+  Calendar,
+  FileText,
+  Instagram,
+  Luggage,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Moon,
+  Phone,
+  Trees,
+  Users,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import PageMeta from "../../components/PageMeta";
 import FadeIn from "../../components/FadeIn";
 import ContactForm from "../../components/ContactForm";
+import HostIntro from "../../components/home-v2/HostIntro";
+import DepartureCard from "../../components/expeditions/DepartureCard";
+import LeafAccordion from "../../components/expeditions/LeafAccordion";
+import ReviewList, { ReviewData } from "../../components/expeditions/ReviewList";
+import TripCard, { TripCardData } from "../../components/expeditions/TripCard";
+import {
+  buttonDark,
+  buttonLight,
+  buttonOutline,
+  focusDual,
+  sectionHeading,
+  subHeading,
+} from "../../components/expeditions/styles";
+import { Arrow } from "../../components/ui/cta";
 import {
   PHONE_NUMBER_DISPLAY,
   PHONE_TEL,
   EMAIL,
   EMAIL_MAILTO,
   INSTAGRAM_URL,
-  INSTAGRAM_HANDLE,
   WHATSAPP_URL,
   FOUNDER_ID,
   FOUNDER_NAME,
@@ -23,11 +56,28 @@ import {
 import { jsonLdGraph } from "../../lib/jsonLd";
 import {
   DESTINATIONS,
+  activeDestinations,
   visibleDepartures,
   formatDateRange,
   formatDateRangeLong,
+  nextDeparture,
+  tripNights,
 } from "../../lib/expeditions";
 import type { Departure, Destination } from "../../lib/expeditions";
+
+import { testimonialsForDestination } from "../../lib/testimonials";
+
+// The next departure's short dates for a trip card ("Apr 7–11, 2027").
+function nextDatesProp(d: Destination): { nextDates?: string } {
+  const dep = nextDeparture(d);
+  return dep ? { nextDates: formatDateRange(dep) } : {};
+}
+
+interface Props {
+  dest: Destination;
+  reviews: ReviewData[];
+  others: TripCardData[];
+}
 
 // Every destination gets a page, even with no visible departures: it falls
 // back to the "No upcoming dates" state rather than a 404.
@@ -36,18 +86,52 @@ export const getStaticPaths: GetStaticPaths = async () => ({
   fallback: false,
 });
 
-export const getStaticProps: GetStaticProps<{ dest: Destination }> = async ({
-  params,
-}) => ({
-  props: { dest: DESTINATIONS.find((d) => d.slug === params?.slug)! },
-});
+export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
+  const dest = DESTINATIONS.find((d) => d.slug === params?.slug)!;
+  return {
+    props: {
+      dest,
+      reviews: testimonialsForDestination(dest.slug).map((t) => ({
+        id: t.id,
+        name: t.name,
+        place: t.place,
+        when: t.when,
+        short: t.short,
+      })),
+      others: activeDestinations()
+        .filter((d) => d.slug !== dest.slug)
+        .map((d) => ({
+          slug: d.slug,
+          name: d.name,
+          ...(d.tripName ? { tripName: d.tripName } : {}),
+          ...nextDatesProp(d),
+          location: d.location,
+          summary: d.summary,
+          image: d.image,
+          imageAlt: d.imageAlt,
+        })),
+    },
+  };
+};
 
-// Compact, consistent heading + label styles for the dense brochure body.
-const SUBHEAD =
-  "font-display text-xl font-semibold tracking-tight text-charcoal md:text-2xl";
-const MINI_LABEL =
-  "text-sm font-medium uppercase tracking-[0.25em] text-sage";
-const BODY_COPY = "text-base leading-[1.8] text-smoke";
+// Approved static line from the handoff (Who is this for?).
+const WHO_IS_THIS_FOR =
+  "This expedition is open to wildlife enthusiasts and photographers who want to understand field craft.";
+
+const BODY = "text-[17px] leading-[1.7] text-smoke";
+
+// Icons for the key facts, by the label in destinations.json.
+const FACT_ICONS: Record<string, LucideIcon> = {
+  Dates: Calendar,
+  Duration: Moon,
+  Safaris: Binoculars,
+  Accommodation: Bed,
+  Base: MapPin,
+  "Starts and ends": MapPin,
+  "Nearest airport": Luggage,
+  Group: Users,
+  Price: FileText,
+};
 
 // Renders [text](/path) inside page copy as an internal link.
 function RichText({ text }: { text: string }) {
@@ -60,7 +144,7 @@ function RichText({ text }: { text: string }) {
           <Link
             key={i}
             href={parts[i + 1]}
-            className="underline decoration-sage/40 underline-offset-4 transition-colors duration-300 hover:text-sage"
+            className={`text-charcoal underline decoration-olive-dark underline-offset-4 transition-colors duration-300 hover:text-olive-dark ${focusDual}`}
           >
             {part}
           </Link>
@@ -72,41 +156,41 @@ function RichText({ text }: { text: string }) {
   );
 }
 
-// Callers set padding and type size, so the hero and the Essentials card can
-// differ without conflicting Tailwind classes.
-function ClaimButton({ className }: { className: string }) {
+function Bullets({ items }: { items: string[] }) {
   return (
-    <a
-      href="#enquire"
-      className={`group inline-flex min-h-[44px] items-center justify-center gap-2 border border-sage bg-sage ${ctaType} text-charcoal transition-colors duration-300 hover:bg-transparent hover:text-sage ${className}`}
-    >
-      Claim your spot <Arrow />
-    </a>
+    <ul className="flex flex-col gap-3">
+      {items.map((item) => (
+        <li key={item} className="flex gap-3 leading-[1.6]">
+          <span
+            aria-hidden="true"
+            className="mt-[0.8em] block h-px w-3 shrink-0 bg-olive-dark"
+          />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
 export default function DestinationExpeditionPage({
   dest,
-}: {
-  dest: Destination;
-}) {
+  reviews,
+  others,
+}: Props) {
   const { name, page } = dest;
-  // Departures shown on this page — expired ones drop out everywhere.
+  // Departures shown on this page. Expired ones drop out everywhere.
   const departures = visibleDepartures(dest);
   const nextDeparture = departures.find((d) => d.status === "open");
 
-  // The departure a "Enquire about these dates" click refers to. Defaults to
-  // the soonest open departure so the form is never date-less.
-  const [enquiry, setEnquiry] = useState<Departure | undefined>(
-    nextDeparture ?? departures[0],
-  );
+  // The departure a "Hold a seat" click refers to. Defaults to the soonest
+  // open departure; with none open, the form asks about the next dates.
+  const [enquiry, setEnquiry] = useState<Departure | undefined>(nextDeparture);
 
   const pageUrl = `${SITE_URL}/destinations/${dest.slug}`;
   // Full region name in title + h1: searchers type "Madhya Pradesh", not "MP".
   const pageTitle = `Wildlife Photography Expedition in ${page.fullLocation}`;
-  // Snippet lists only the next bookable date — sold-out departures stay out
-  // of the SERP, and the string stays under ~155 chars as departures
-  // accumulate.
+  // Snippet lists only the next bookable date. Sold-out departures stay out
+  // of the SERP, and the string stays under ~155 chars.
   const pageDescription =
     page.metaLead +
     (nextDeparture
@@ -114,29 +198,25 @@ export default function DestinationExpeditionPage({
       : "") +
     " Limited seats.";
 
-  // Carries through to the enquiry notification so it's clearly a lead for
+  // Carries through to the enquiry notification so it is clearly a lead for
   // this destination and a specific departure.
-  const subjectFor = (dep: Departure) =>
-    `${name} Wildlife Photography Expedition, ${formatDateRange(dep)}` +
-    (dep.status === "sold-out" ? " (waitlist)" : "");
-  const messageFor = (dep: Departure) =>
-    dep.status === "sold-out"
-      ? `Hi Tarang, the ${name} wildlife photography expedition (${formatDateRange(dep)}) is sold out. Please add me to the waitlist.`
-      : `Hi Tarang, I'd like to enquire about the ${name} wildlife photography expedition (${formatDateRange(dep)}). Please share availability and next steps.`;
+  const subject = enquiry
+    ? `${name} Wildlife Photography Expedition, ${formatDateRange(enquiry)}`
+    : `${name} Wildlife Photography Expedition`;
+  const message = enquiry
+    ? `Hi Tarang, I'd like to enquire about the ${name} wildlife photography expedition (${formatDateRange(enquiry)}). Please share availability and next steps.`
+    : `Hi Tarang, I'd like to enquire about the next ${name} wildlife photography expedition. Please share upcoming dates and next steps.`;
   const whatsappHref =
     `${WHATSAPP_URL}?text=` +
     encodeURIComponent(
       enquiry
-        ? enquiry.status === "sold-out"
-          ? `Please add me to the waitlist for the ${name} expedition (${formatDateRange(enquiry)})`
-          : `I'm interested in the ${name} expedition (${formatDateRange(enquiry)})`
+        ? `I'm interested in the ${name} expedition (${formatDateRange(enquiry)})`
         : `I'm interested in the ${name} expedition`,
     );
 
   const { event } = page;
-  // One schema.org Event per visible departure, each with its own identity —
-  // identical name/url/description across Events makes them indistinguishable
-  // to Google. Start/end times match the Day 1 arrival and last-day transfer.
+  // One schema.org Event per visible departure, each with its own identity.
+  // Start/end times match the Day 1 arrival and last-day transfer.
   const eventsJsonLd = departures.map((dep) => ({
     "@context": "https://schema.org",
     "@type": "Event",
@@ -202,19 +282,40 @@ export default function DestinationExpeditionPage({
     ],
   };
 
-  // Dates show the next open departure. The row is left out when none is open.
+  // Group size from the visible departures, never from copy.
+  const sizes = departures.map((d) => d.maxParticipants);
+  const groupValue =
+    sizes.length === 0
+      ? null
+      : Math.min(...sizes) === Math.max(...sizes)
+        ? `Up to ${sizes[0]} guests`
+        : `${Math.min(...sizes)} to ${Math.max(...sizes)} guests`;
+
   const facts = [
     ...(nextDeparture
       ? [{ label: "Dates", value: formatDateRange(nextDeparture) }]
       : []),
-    ...page.facts.slice(0, 2),
-    { label: "Group", value: "Small group expedition" },
-    ...page.facts.slice(2),
-    { label: "Pricing", value: page.price },
+    ...page.facts,
+    ...(groupValue ? [{ label: "Group", value: groupValue }] : []),
+    { label: "Price", value: page.price },
   ];
 
+  // The section menu links only to sections that render.
+  const menu = [
+    { href: "#overview", label: "Overview" },
+    { href: "#journey", label: "The journey" },
+    ...(reviews.length > 0 ? [{ href: "#reviews", label: "Reviews" }] : []),
+    { href: "#dates", label: "Dates" },
+    { href: "#included", label: "Included" },
+    ...(page.gettingThere
+      ? [{ href: "#getting-there", label: "Getting there" }]
+      : []),
+  ];
+
+  const hold = (dep: Departure) => () => setEnquiry(dep);
+
   return (
-    <>
+    <div className="bg-paper text-charcoal">
       <PageMeta
         title={pageTitle}
         description={pageDescription}
@@ -230,408 +331,496 @@ export default function DestinationExpeditionPage({
       </PageMeta>
 
       {/* HERO */}
-      <section className="relative">
-        <div className="relative min-h-[56vh] w-full overflow-hidden md:h-[68vh] md:min-h-0">
-          {/* shortcut: mobile crop tuned for the Panna frame, add a per-destination field if another hero crops badly */}
-          <Image
-            priority
-            src={dest.image}
-            alt={dest.imageAlt}
-            fill
-            sizes="100vw"
-            className="animate-slow-zoom object-cover object-[62%_bottom] md:object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-charcoal/85 via-charcoal/35 to-charcoal/10" />
-
-          <div className="absolute inset-0 flex items-end">
-            <div className="w-full px-6 pb-12 md:px-12 md:pb-16 lg:px-20">
-              <div className="max-w-3xl">
-                <p className="mb-4 text-sm font-medium uppercase tracking-[0.3em] text-sage">
-                  A field expedition
-                </p>
-                <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight text-white md:text-5xl lg:text-6xl">
-                  Wildlife Photography Expedition in {page.fullLocation}
-                </h1>
-                <p className="mt-5 max-w-2xl text-base leading-[1.7] text-white/85 md:text-lg">
-                  {page.heroLine}
-                </p>
-                {nextDeparture && (
-                  <a
-                    href={`#${nextDeparture.id}`}
-                    className="mt-3 inline-block text-sm text-white/85 underline decoration-sage/60 underline-offset-4 transition-colors duration-300 hover:text-sage md:text-base"
-                  >
-                    Next departure: {formatDateRangeLong(nextDeparture)}
-                  </a>
-                )}
-                <div className="mt-8">
-                  <ClaimButton className="px-[30px] py-[18px]" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* BODY — content + sticky essentials card */}
-      <section className="bg-paper py-14 md:py-20">
-        <div className="mx-auto max-w-6xl px-6 md:px-12 lg:px-16">
-          <div className="grid gap-x-12 gap-y-10 md:grid-cols-[1fr_19rem] lg:grid-cols-[1fr_21rem] lg:gap-x-16">
-            {/* MAIN CONTENT */}
-            <div className="order-2 md:order-1">
-              <FadeIn>
-                <div className="space-y-12 md:space-y-14">
-                  {/* Intro */}
-                  <div className={`space-y-4 ${BODY_COPY} md:text-lg`}>
-                    {page.intro.map((p) => (
-                      <p key={p}>
-                        <RichText text={p} />
-                      </p>
-                    ))}
-                  </div>
-
-                  {/* Dates & availability */}
-                  <div className="border-t border-charcoal/10 pt-12">
-                    <h2 className={SUBHEAD}>Dates &amp; availability</h2>
-                    {departures.length > 0 ? (
-                      <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                        {departures.map((dep) => {
-                          const soldOut = dep.status === "sold-out";
-                          return (
-                            <div
-                              key={dep.id}
-                              id={dep.id}
-                              className="flex scroll-mt-24 flex-col border border-charcoal/10 bg-white"
-                            >
-                              <div className="p-6">
-                                <h3 className="font-display text-lg font-semibold tracking-tight text-charcoal">
-                                  {formatDateRange(dep)}
-                                </h3>
-                                {dep.seasonNote && (
-                                  <p className="mt-3 text-sm leading-[1.7] text-smoke">
-                                    {dep.seasonNote}
-                                  </p>
-                                )}
-                                <p className="mt-3 text-sm uppercase tracking-[0.12em] text-smoke/70">
-                                  Limited to {dep.maxParticipants} participants
-                                </p>
-                                {!soldOut && (
-                                  <a
-                                    href="#enquire"
-                                    onClick={() => setEnquiry(dep)}
-                                    className={`group mt-5 inline-flex items-center gap-2 border-b border-charcoal/30 pb-1 ${ctaType} text-charcoal transition-colors duration-300 hover:border-bark hover:text-bark`}
-                                  >
-                                    Enquire about these dates <Arrow />
-                                  </a>
-                                )}
-                              </div>
-                              {soldOut && (
-                                <Link
-                                  href="/contact"
-                                  className="group mt-auto flex items-center justify-between gap-4 bg-rust px-6 py-4 text-white transition-colors duration-300 hover:bg-rust/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-charcoal focus-visible:ring-offset-2"
-                                >
-                                  <span className="text-sm font-semibold uppercase tracking-[0.2em]">
-                                    Sold out
-                                  </span>
-                                  <span className={`inline-flex items-center gap-2 ${ctaType}`}>
-                                    Join the waitlist <Arrow />
-                                  </span>
-                                </Link>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <p className={`mt-4 ${BODY_COPY}`}>
-                        No upcoming dates at the moment. Enquire below and
-                        I&apos;ll let you know when the next departure opens.
-                      </p>
+      <header className="relative flex min-h-[64svh] flex-col justify-end overflow-hidden bg-charcoal md:min-h-[min(76svh,760px)]">
+        {/* shortcut: mobile crop tuned for the Panna frame, add a per-destination field if another hero crops badly */}
+        <Image
+          priority
+          src={dest.image}
+          alt={dest.imageAlt}
+          fill
+          sizes="100vw"
+          className="animate-slow-zoom object-cover object-[62%_bottom] motion-reduce:animate-none md:object-center"
+        />
+        {/* Overlays from the handoff: top 0.78, bottom 0.92, left 0.8 to 0 at 75% */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,8,0.78)_0%,rgba(8,8,8,0)_30%,rgba(8,8,8,0)_45%,rgba(8,8,8,0.92)_100%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,8,8,0.8)_0%,rgba(8,8,8,0)_75%)]"
+        />
+        <div className="relative z-10 mx-auto w-full max-w-[1360px] px-6 pb-14 pt-28 md:px-10 md:pb-20">
+          <div className="flex max-w-[820px] flex-col gap-6">
+            <h1 className="font-display text-[2.5rem] font-medium leading-[1.04] tracking-[-0.01em] text-white md:text-[3.5rem] lg:text-[4.25rem]">
+              {dest.tripName ?? dest.name}
+            </h1>
+            <ul className="flex flex-col gap-2 text-[17px] text-white/85">
+              <li className="flex items-center gap-3">
+                <MapPin aria-hidden="true" size={20} strokeWidth={1.5} className="shrink-0 text-olive" />
+                {page.fullLocation}
+              </li>
+              {departures.map((dep) => (
+                <li key={dep.id} className="flex items-center gap-3">
+                  <Calendar aria-hidden="true" size={20} strokeWidth={1.5} className="shrink-0 text-olive" />
+                  <span>
+                    {formatDateRangeLong(dep)}
+                    {dep.status === "sold-out" && (
+                      <span className="text-white/70">, sold out</span>
                     )}
-                  </div>
-
-                  {/* Why <destination> */}
-                  <div className="border-t border-charcoal/10 pt-12">
-                    <h2 className={SUBHEAD}>Why {name}</h2>
-                    <div className={`mt-4 space-y-4 ${BODY_COPY}`}>
-                      {page.why.map((p) => (
-                        <p key={p}>
-                          <RichText text={p} />
-                        </p>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* How the days run */}
-                  <div className="border-t border-charcoal/10 pt-12">
-                    <h2 className={SUBHEAD}>How the days run</h2>
-                    {page.howTheDaysRun.map((p) => (
-                      <p key={p} className={`mt-4 ${BODY_COPY}`}>
-                        <RichText text={p} />
-                      </p>
-                    ))}
-                  </div>
-
-                  {/* Itinerary — one for every departure: day labels are
-                      generic, the calendar dates live on the cards above. */}
-                  <div className="border-t border-charcoal/10 pt-12">
-                    <h2 className={SUBHEAD}>The itinerary</h2>
-                    <div className="mt-6 space-y-7">
-                      {page.itinerary.map((block) => (
-                        <div key={block.day}>
-                          <div className="flex flex-wrap items-baseline gap-x-3">
-                            <span className="font-display text-sm tracking-[0.15em] text-sage">
-                              {block.day}
-                            </span>
-                            <h3 className="font-display text-lg font-semibold tracking-tight text-charcoal">
-                              {block.title}
-                            </h3>
-                          </div>
-                          <ul className="mt-3 space-y-1.5">
-                            {block.items.map((item) => (
-                              <li
-                                key={`${item.time}-${item.text}`}
-                                className="grid grid-cols-[4.5rem_1fr] gap-3 text-sm leading-[1.6] text-smoke"
-                              >
-                                <span className="text-sage/90">
-                                  {item.time}
-                                </span>
-                                <span>{item.text}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Inclusions */}
-                  <div className="border-t border-charcoal/10 pt-12">
-                    <h2 className={SUBHEAD}>Inclusions</h2>
-                    <div className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-2">
-                      <div>
-                        <p className={MINI_LABEL}>Included</p>
-                        <ul className="mt-4 space-y-2 text-sm leading-[1.6] text-smoke">
-                          {page.included.map((item) => (
-                            <li key={item} className="flex gap-2.5">
-                              <span aria-hidden className="text-sage">
-                                —
-                              </span>
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <p className={MINI_LABEL}>Not included</p>
-                        <ul className="mt-4 space-y-2 text-sm leading-[1.6] text-smoke">
-                          {page.notIncluded.map((item) => (
-                            <li key={item} className="flex gap-2.5">
-                              <span aria-hidden className="text-smoke/40">
-                                —
-                              </span>
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Good to know */}
-                  {page.goodToKnow && (
-                    <div className="border-t border-charcoal/10 pt-12">
-                      <h2 className={SUBHEAD}>Good to know</h2>
-                      <ul className="mt-5 space-y-2.5 text-sm leading-[1.6] text-smoke">
-                        {page.goodToKnow.map((item) => (
-                          <li key={item} className="flex gap-2.5">
-                            <span aria-hidden className="text-sage">
-                              —
-                            </span>
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {/* Getting there */}
-                  {page.gettingThere && (
-                    <div className="border-t border-charcoal/10 pt-12">
-                      <h2 className={SUBHEAD}>Getting there</h2>
-                      <p className={`mt-4 ${BODY_COPY}`}>
-                        <RichText text={page.gettingThere.intro} />
-                      </p>
-                      <ul className="mt-4 space-y-2.5 text-sm leading-[1.6] text-smoke">
-                        {page.gettingThere.routes.map((route) => (
-                          <li key={route.label} className="flex gap-3">
-                            <span
-                              aria-hidden
-                              className="font-display text-sm uppercase tracking-[0.2em] text-sage"
-                            >
-                              {route.label}
-                            </span>
-                            <span>{route.text}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              </FadeIn>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="max-w-2xl text-[17px] leading-[1.65] text-white/70">
+              {page.heroLine}
+            </p>
+            <div className="mt-2">
+              {nextDeparture ? (
+                <a
+                  href="#enquire"
+                  onClick={hold(nextDeparture)}
+                  aria-label={`Hold a seat on ${name}, ${formatDateRangeLong(nextDeparture)}`}
+                  className={buttonLight}
+                >
+                  Hold a seat <Arrow />
+                </a>
+              ) : (
+                <a href="#enquire" className={buttonLight}>
+                  Send an enquiry <Arrow />
+                </a>
+              )}
             </div>
+          </div>
+        </div>
+      </header>
 
-            {/* ESSENTIALS CARD — sticky, keeps the enquiry CTA in view */}
-            <aside className="order-1 md:order-2">
-              <div className="bg-forest px-7 pb-7 pt-9 md:sticky md:top-28">
-                <p className="text-base font-semibold uppercase tracking-[0.25em] text-sage">
-                  Essentials
-                </p>
-                <dl className="mt-7 divide-y divide-white/15 border-y border-white/15">
-                  {facts.map((f) => (
-                    <div
-                      key={f.label}
-                      className="flex items-baseline justify-between gap-4 py-3 text-base leading-[23px]"
-                    >
-                      <dt className="text-white/65">{f.label}</dt>
-                      <dd className="text-right text-white">{f.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <ClaimButton className="mt-6 w-full py-[15px]" />
-                <p className="mt-4 text-center text-sm leading-5 text-white/85">
-                  A 50% advance confirms your seat. The balance is due 45 days
-                  before the trip starts. See the{" "}
-                  <Link
-                    href="/terms"
-                    className="text-white underline decoration-sage underline-offset-4 transition-colors hover:text-sage"
-                  >
-                    terms and conditions
-                  </Link>
-                  .
-                </p>
-                <p className="mt-4 text-center text-sm text-white/55">
-                  Limited seats · First come, first served
-                </p>
+      {/* KEY FACTS */}
+      <section aria-label="Key facts" className="border-b border-charcoal/10 bg-parchment">
+        <dl className="mx-auto grid w-full max-w-[1360px] grid-cols-1 gap-x-10 gap-y-6 px-6 py-10 sm:grid-cols-2 md:px-10 lg:grid-cols-4">
+          {facts.map((f) => {
+            const Icon = FACT_ICONS[f.label] ?? Trees;
+            return (
+              <div key={`${f.label}-${f.value}`} className="flex items-start gap-4">
+                <span
+                  aria-hidden="true"
+                  className="flex h-12 w-12 shrink-0 items-center justify-center border border-olive-dark text-olive-dark"
+                >
+                  <Icon size={20} strokeWidth={1.5} />
+                </span>
+                <div className="flex flex-col gap-1">
+                  <dt className="text-sm uppercase tracking-[0.12em] text-smoke">
+                    {f.label}
+                  </dt>
+                  <dd className="text-[17px] leading-snug text-charcoal">{f.value}</dd>
+                </div>
               </div>
-            </aside>
+            );
+          })}
+        </dl>
+      </section>
+
+      {/* SECTION MENU: sticks under the fixed site navbar */}
+      <nav
+        aria-label="On this page"
+        className="sticky top-[73px] z-40 border-b border-charcoal/10 bg-paper/95 backdrop-blur md:top-[77px]"
+      >
+        <div className="mx-auto flex w-full max-w-[1360px] items-center justify-between gap-6 px-6 md:px-10">
+          <ul className="-mx-2 flex min-w-0 flex-1 overflow-x-auto">
+            {menu.map((m) => (
+              <li key={m.href} className="shrink-0">
+                <a
+                  href={m.href}
+                  className={`inline-flex min-h-[52px] items-center px-2 font-display text-sm uppercase tracking-nav text-smoke transition-colors duration-300 hover:text-charcoal md:px-3 ${focusDual}`}
+                >
+                  {m.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
+
+      {/* OVERVIEW, with the booking card beside it on wide screens */}
+      <section
+        id="overview"
+        aria-labelledby="overview-heading"
+        className="scroll-mt-40 bg-paper"
+      >
+        <div className="mx-auto grid w-full max-w-[1360px] gap-x-16 gap-y-14 px-6 py-24 md:px-10 md:py-28 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="flex min-w-0 flex-col gap-16">
+            <FadeIn className="flex max-w-[760px] flex-col gap-6">
+              <h2 id="overview-heading" className={sectionHeading}>
+                Overview
+              </h2>
+              <div className={`flex flex-col gap-5 ${BODY}`}>
+                {page.intro.map((p) => (
+                  <p key={p}>
+                    <RichText text={p} />
+                  </p>
+                ))}
+              </div>
+            </FadeIn>
+
+            <FadeIn className="flex max-w-[760px] flex-col gap-5">
+              <h3 className={subHeading}>Why {name}</h3>
+              <div className={`flex flex-col gap-5 ${BODY}`}>
+                {page.why.map((p) => (
+                  <p key={p}>
+                    <RichText text={p} />
+                  </p>
+                ))}
+              </div>
+            </FadeIn>
+
+            <div className="max-w-[760px] border-t border-charcoal/10">
+              <LeafAccordion title="Who is this for?" defaultOpen>
+                <p>{WHO_IS_THIS_FOR}</p>
+              </LeafAccordion>
+              <LeafAccordion title="What can you expect?">
+                <div className="flex flex-col gap-4">
+                  {page.howTheDaysRun.map((p) => (
+                    <p key={p}>
+                      <RichText text={p} />
+                    </p>
+                  ))}
+                </div>
+              </LeafAccordion>
+              {page.goodToKnow && page.goodToKnow.length > 0 && (
+                <LeafAccordion title="Good to know">
+                  <Bullets items={page.goodToKnow} />
+                </LeafAccordion>
+              )}
+            </div>
+          </div>
+
+          {/* BOOKING CARD: sticky on wide screens, stacked on phones */}
+          <aside aria-labelledby="booking-card-heading" className="lg:row-span-1">
+            <div className="flex flex-col gap-6 border border-charcoal/10 bg-white p-7 lg:sticky lg:top-[160px]">
+              <h2
+                id="booking-card-heading"
+                className="font-display text-[24px] font-medium leading-tight"
+              >
+                Dates and price
+              </h2>
+              {departures.length > 0 ? (
+                <ul className="flex flex-col divide-y divide-charcoal/10 border-y border-charcoal/10">
+                  {departures.map((dep) => (
+                    <li key={dep.id} className="flex flex-col gap-1 py-3">
+                      <span className="text-[17px] text-charcoal">
+                        {formatDateRangeLong(dep)}
+                      </span>
+                      <span
+                        className={`text-[15px] ${dep.status === "sold-out" ? "text-rust" : "text-olive-dark"}`}
+                      >
+                        {dep.status === "sold-out" ? "Sold out" : "Seats open"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-[17px] text-charcoal">No upcoming dates</p>
+              )}
+              <dl className="flex items-baseline justify-between gap-4">
+                <dt className="text-sm uppercase tracking-[0.12em] text-smoke">Price</dt>
+                <dd className="text-right text-[17px] text-charcoal">{page.price}</dd>
+              </dl>
+              {nextDeparture ? (
+                <a
+                  href="#enquire"
+                  onClick={hold(nextDeparture)}
+                  aria-label={`Hold a seat on ${name}, ${formatDateRangeLong(nextDeparture)}`}
+                  className={`${buttonDark} w-full`}
+                >
+                  Hold a seat <Arrow />
+                </a>
+              ) : (
+                <a href="#enquire" className={`${buttonOutline} w-full`}>
+                  Send an enquiry <Arrow />
+                </a>
+              )}
+              <p className="text-sm leading-[1.6] text-smoke">
+                A 50% advance confirms your seat. The balance is due 45 days
+                before the trip starts. See the{" "}
+                <Link
+                  href="/terms"
+                  className={`text-charcoal underline decoration-olive-dark underline-offset-4 hover:text-olive-dark ${focusDual}`}
+                >
+                  terms and conditions
+                </Link>
+                .
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      {/* THE JOURNEY */}
+      <section
+        id="journey"
+        aria-labelledby="journey-heading"
+        className="scroll-mt-40 border-t border-charcoal/10 bg-parchment"
+      >
+        <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-12 px-6 py-24 md:px-10 md:py-28">
+          <div className="flex flex-col gap-5">
+            <h2 id="journey-heading" className={sectionHeading}>
+              The journey
+            </h2>
+          </div>
+          <ol className="flex flex-col border-t border-charcoal/10">
+            {page.itinerary.map((block) => (
+              <li
+                key={block.day}
+                className="grid gap-4 border-b border-charcoal/10 py-8 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-10"
+              >
+                <div className="flex flex-col gap-1">
+                  <span className="font-display text-[17px] text-olive-dark">
+                    {block.day}
+                  </span>
+                  <h3 className="font-display text-[24px] font-medium leading-tight">
+                    {block.title}
+                  </h3>
+                </div>
+                <ul className="flex flex-col gap-2">
+                  {block.items.map((item) => (
+                    <li
+                      key={`${item.time}-${item.text}`}
+                      className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 text-[15px] leading-[1.6]"
+                    >
+                      <span className="text-olive-dark">{item.time}</span>
+                      <span className="text-smoke">{item.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* REVIEWS of this park (hidden when none match) */}
+      <ReviewList
+        id="reviews"
+        heading="In their words"
+        items={reviews}
+        rule={false}
+      />
+
+      {/* YOUR HOST */}
+      <HostIntro
+        eyebrow={null}
+        imageClassName="max-h-[680px] flex-[1_1_360px] rounded-lg"
+      />
+
+      {/* DATES: one card per visible departure */}
+      <section
+        id="dates"
+        aria-labelledby="dates-heading"
+        className="scroll-mt-40 border-t border-charcoal/10 bg-parchment"
+      >
+        <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-12 px-6 py-24 md:px-10 md:py-28">
+          <div className="flex flex-col gap-5">
+            <h2 id="dates-heading" className={sectionHeading}>
+              Dates and availability
+            </h2>
+          </div>
+          {departures.length > 0 ? (
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {departures.map((dep) => (
+                <li key={dep.id}>
+                  <DepartureCard
+                    anchorId={dep.id}
+                    title="dates"
+                    holdHref="#enquire"
+                    onHold={hold(dep)}
+                    data={{
+                      id: dep.id,
+                      destinationName: name,
+                      ...(dest.tripName ? { tripName: dest.tripName } : {}),
+                      destinationSlug: dest.slug,
+                      dates: formatDateRangeLong(dep),
+                      nights: tripNights(dep),
+                      maxParticipants: dep.maxParticipants,
+                      soldOut: dep.status === "sold-out",
+                      ...(dep.seasonNote ? { seasonNote: dep.seasonNote } : {}),
+                    }}
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-[17px] text-charcoal">No upcoming dates</p>
+          )}
+        </div>
+      </section>
+
+      {/* WHAT IS AND IS NOT INCLUDED */}
+      <section
+        id="included"
+        aria-labelledby="included-heading"
+        className="scroll-mt-40 border-t border-charcoal/10 bg-parchment"
+      >
+        <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-12 px-6 py-24 md:px-10 md:py-28">
+          <div className="flex flex-col gap-5">
+            <h2 id="included-heading" className={sectionHeading}>
+              What is included
+            </h2>
+          </div>
+          <div className={`grid gap-12 md:grid-cols-2 ${BODY}`}>
+            <div className="flex flex-col gap-5">
+              <h3 className={subHeading + " text-charcoal"}>Included</h3>
+              <Bullets items={page.included} />
+            </div>
+            <div className="flex flex-col gap-5">
+              <h3 className={subHeading + " text-charcoal"}>Not included</h3>
+              <Bullets items={page.notIncluded} />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ENQUIRE */}
+      {/* GETTING THERE (optional) */}
+      {page.gettingThere && (
+        <section
+          id="getting-there"
+          aria-labelledby="getting-there-heading"
+          className="scroll-mt-40 border-t border-charcoal/10 bg-paper"
+        >
+          <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-10 px-6 py-24 md:px-10 md:py-28">
+            <div className="flex flex-col gap-5">
+              <h2 id="getting-there-heading" className={sectionHeading}>
+                Getting there
+              </h2>
+            </div>
+            <p className={`max-w-[760px] ${BODY}`}>
+              <RichText text={page.gettingThere.intro} />
+            </p>
+            <dl className="flex max-w-[760px] flex-col border-t border-charcoal/10">
+              {page.gettingThere.routes.map((route) => (
+                <div
+                  key={route.label}
+                  className="grid gap-2 border-b border-charcoal/10 py-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6"
+                >
+                  <dt className="text-sm uppercase tracking-[0.12em] text-olive-dark">
+                    {route.label}
+                  </dt>
+                  <dd className="text-[17px] text-charcoal">{route.text}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+      )}
+
+      {/* OTHER EXPEDITIONS */}
+      {others.length > 0 && (
+        <section
+          aria-labelledby="others-heading"
+          className="border-t border-charcoal/10 bg-parchment"
+        >
+          <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-12 px-6 py-24 md:px-10 md:py-28">
+            <div className="flex flex-col gap-5">
+              <h2 id="others-heading" className={sectionHeading}>
+                Other expeditions
+              </h2>
+            </div>
+            <ul className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+              {others.map((t, i) => (
+                <li key={t.slug}>
+                  <TripCard trip={t} delay={i * 100} variant="compact" />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* ENQUIRE: the existing #enquire target, on forest */}
       <section
         id="enquire"
-        className="scroll-mt-24 border-t border-charcoal/10 bg-paper py-20 md:py-28"
+        aria-labelledby="enquire-heading"
+        className="scroll-mt-40 bg-forest text-white"
       >
-        <div className="mx-auto max-w-2xl px-6 md:px-12">
-          <FadeIn>
-            <div className="text-center">
-              <p className="text-sm font-medium uppercase tracking-[0.3em] text-sage">
-                Claim your spot
-              </p>
-              <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight text-charcoal md:text-4xl lg:text-5xl">
-                Enquire about this expedition.
-              </h2>
-              <p className="mt-6 text-base leading-[1.8] text-smoke md:text-lg">
-                Seats are limited and offered on a first-come, first-served
-                basis. Reach out early to secure yours. I read every message
-                and reply within 48 hours.
-              </p>
-            </div>
-
-            <div className="mt-12 md:mt-14">
-              {/* key remounts the form when the visitor picks a different
-                  departure — defaultMessage feeds an uncontrolled textarea, so
-                  a remount is the only way the prefill can change. Anything
-                  already typed is discarded, which the date-switch implies. */}
-              <ContactForm
-                key={enquiry?.id ?? "no-departure"}
-                source="workshops"
-                theme="light"
-                subject={
-                  enquiry
-                    ? subjectFor(enquiry)
-                    : `${name} Wildlife Photography Expedition`
-                }
-                defaultMessage={
-                  enquiry
-                    ? messageFor(enquiry)
-                    : `Hi Tarang, I'd like to enquire about the next ${name} wildlife photography expedition. Please share upcoming dates and next steps.`
-                }
-              />
-            </div>
-          </FadeIn>
-
-          <FadeIn delay={200}>
-            <div className="mt-14 flex items-center justify-center gap-4 md:mt-16">
-              <span className="h-px w-12 bg-charcoal/10" />
-              <span className="text-sm uppercase tracking-[0.2em] text-smoke">
-                Or reach out directly
-              </span>
-              <span className="h-px w-12 bg-charcoal/10" />
-            </div>
-
-            <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 md:mt-10 md:gap-x-8">
-              <li>
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Chat on WhatsApp at ${PHONE_NUMBER_DISPLAY} about the ${name} expedition`}
-                  className="group inline-flex items-center gap-2 text-sm text-smoke transition-colors duration-300 hover:text-sage"
-                >
-                  <MessageCircle size={14} strokeWidth={1.5} />
-                  <span className="font-display uppercase tracking-[0.15em]">
-                    WhatsApp
-                  </span>
-                  <span className="tracking-wide">{PHONE_NUMBER_DISPLAY}</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={PHONE_TEL}
-                  aria-label={`Call ${PHONE_NUMBER_DISPLAY}`}
-                  className="group inline-flex items-center gap-2 text-sm text-smoke transition-colors duration-300 hover:text-sage"
-                >
-                  <Phone size={14} strokeWidth={1.5} />
-                  <span className="font-display uppercase tracking-[0.15em]">
-                    Call
-                  </span>
-                  <span className="tracking-wide">{PHONE_NUMBER_DISPLAY}</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={EMAIL_MAILTO}
-                  aria-label={`Email ${EMAIL}`}
-                  className="group inline-flex items-center gap-2 text-sm text-smoke transition-colors duration-300 hover:text-sage"
-                >
-                  <Mail size={14} strokeWidth={1.5} />
-                  <span className="font-display uppercase tracking-[0.15em]">
-                    Email
-                  </span>
-                  <span className="tracking-wide">{EMAIL}</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={INSTAGRAM_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Follow on Instagram"
-                  className="group inline-flex items-center gap-2 text-sm text-smoke transition-colors duration-300 hover:text-sage"
-                >
-                  <Instagram size={14} strokeWidth={1.5} />
-                  <span className="font-display uppercase tracking-[0.15em]">
-                    Instagram
-                  </span>
-                  <span className="tracking-wide">{INSTAGRAM_HANDLE}</span>
-                </a>
-              </li>
+        <div className="mx-auto flex w-full max-w-[1360px] flex-wrap gap-16 px-6 py-24 md:gap-[72px] md:px-10 md:py-32">
+          <div className="flex flex-[1_1_360px] flex-col gap-6">
+            <h2
+              id="enquire-heading"
+              className="font-display text-[2.125rem] font-medium leading-[1.08] md:text-5xl"
+            >
+              Enquire about this expedition
+            </h2>
+            {departures.length === 0 && (
+              <p className="text-[17px] text-white">No upcoming dates</p>
+            )}
+            <p className="leading-[1.7] text-white/85">
+              Seats are limited and offered on a first-come, first-served
+              basis. Every message is read personally and answered within 48
+              hours.
+            </p>
+            <ul className="mt-2 flex flex-wrap gap-3">
+              {[
+                {
+                  href: whatsappHref,
+                  label: "WhatsApp",
+                  aria: `Chat on WhatsApp at ${PHONE_NUMBER_DISPLAY} about the ${name} expedition`,
+                  Icon: MessageCircle,
+                  external: true,
+                },
+                {
+                  href: PHONE_TEL,
+                  label: "Call",
+                  aria: `Call ${PHONE_NUMBER_DISPLAY}`,
+                  Icon: Phone,
+                  external: false,
+                },
+                {
+                  href: EMAIL_MAILTO,
+                  label: "Email",
+                  aria: `Email ${EMAIL}`,
+                  Icon: Mail,
+                  external: false,
+                },
+                {
+                  href: INSTAGRAM_URL,
+                  label: "Instagram",
+                  aria: "Asili Safaris on Instagram",
+                  Icon: Instagram,
+                  external: true,
+                },
+              ].map(({ href, label, aria, Icon, external }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    aria-label={aria}
+                    {...(external
+                      ? { target: "_blank", rel: "noopener noreferrer" }
+                      : {})}
+                    className={`inline-flex min-h-[44px] items-center gap-2.5 border border-white/40 px-[18px] py-3 text-[15px] text-white transition-colors duration-300 hover:border-olive hover:text-olive ${focusDual}`}
+                  >
+                    <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
+                    {label}
+                  </a>
+                </li>
+              ))}
             </ul>
-          </FadeIn>
+            <p className="text-sm leading-relaxed text-white/70">
+              {EMAIL}, {PHONE_NUMBER_DISPLAY}
+            </p>
+          </div>
+          <div className="flex-[2_1_520px]">
+            {/* key remounts the form when the visitor picks a different
+                departure: defaultMessage feeds an uncontrolled textarea, so
+                a remount is the only way the prefill can change. */}
+            <ContactForm
+              key={enquiry?.id ?? "no-departure"}
+              source="workshops"
+              theme="dark"
+              subject={subject}
+              defaultMessage={message}
+            />
+          </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }
