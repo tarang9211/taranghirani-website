@@ -9,15 +9,23 @@ import {
 } from "../../lib/constants";
 import { container } from "./styles";
 
-const chip =
-  "inline-flex min-h-[44px] items-center gap-2.5 border border-white/30 px-[18px] py-3 text-sm text-white transition-colors duration-300 hover:border-sage hover:text-sage focus:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2 focus-visible:ring-offset-forest";
+import { focusDual } from "../ui/cta";
+
+const chipBase =
+  "inline-flex min-h-[44px] items-center gap-2.5 border px-[18px] py-3 text-sm text-white transition-colors duration-300";
+const chip = `${chipBase} border-white/30 hover:border-sage hover:text-sage focus:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2 focus-visible:ring-offset-forest`;
+const chipOlive = `${chipBase} border-white/40 hover:border-olive hover:text-olive ${focusDual}`;
 
 export default function EnquireSection({
   source = "home",
+  tone = "default",
 }: {
   // Tags the lead in the enquiry email. Defaults to the home page.
   source?: "home" | "workshops";
+  // "olive" on the expeditions pages.
+  tone?: "default" | "olive";
 } = {}) {
+  const chipClass = tone === "olive" ? chipOlive : chip;
   return (
     <section
       id="enquire"
@@ -38,15 +46,15 @@ export default function EnquireSection({
             private.
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
-            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={chip}>
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={chipClass}>
               <MessageCircle size={18} strokeWidth={1.75} aria-hidden="true" />
               WhatsApp
             </a>
-            <a href={PHONE_TEL} className={chip}>
+            <a href={PHONE_TEL} className={chipClass}>
               <Phone size={18} strokeWidth={1.75} aria-hidden="true" />
               Call
             </a>
-            <a href={EMAIL_MAILTO} className={chip}>
+            <a href={EMAIL_MAILTO} className={chipClass}>
               <Mail size={18} strokeWidth={1.75} aria-hidden="true" />
               Email
             </a>
@@ -56,7 +64,7 @@ export default function EnquireSection({
           </p>
         </div>
         <div className="flex-[2_1_520px]">
-          <ContactForm source={source} theme="dark" />
+          <ContactForm source={source} theme="dark" tone={tone} />
         </div>
       </div>
     </section>

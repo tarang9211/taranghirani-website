@@ -1,23 +1,30 @@
 import Link from "next/link";
-import { Calendar, Moon, Users } from "lucide-react";
-import { buttonDarkSmall, focusDual } from "./styles";
+import { Binoculars, Calendar, Moon, Users } from "lucide-react";
+import { buttonDarkSmall, buttonOutlineSmall, focusDual } from "./styles";
 
 export interface DepartureCardData {
   id: string;
   destinationName: string;
   tripName?: string;
+  // Listing only: the trip's one-sentence tagline under the title.
+  tagline?: string;
   destinationSlug: string;
-  dates: string; // formatDateRangeLong(dep)
-  nights: number; // tripNights(dep)
+  dates: string; // formatDateRange(dep)
+  duration: string; // formatDuration(dep)
+  safaris: string; // formatSafaris(dep, dest)
   maxParticipants: number;
   seasonNote?: string;
   soldOut: boolean;
+  // bookByLabel(dep, build date); open departures only.
+  bookBy?: string;
+  // waitlistHref(dest, dep); sold-out departures only.
+  waitlistHref?: string;
 }
 
 // One departure (an "experience"), as the season card in the design: paper
 // card, sold-out band across the top, title and park, one row of facts, and a
-// footer with the status and "Hold a seat". A sold-out card has no footer:
-// the design's waitlist target does not exist yet (missing-data row 13).
+// footer: "Hold a seat" while seats are open, "Join the waitlist" (WhatsApp)
+// once sold out.
 export default function DepartureCard({
   data,
   title,
@@ -44,10 +51,8 @@ export default function DepartureCard({
 
   const facts = [
     ...(onListing ? [{ Icon: Calendar, text: data.dates }] : []),
-    {
-      Icon: Moon,
-      text: `${data.nights} ${data.nights === 1 ? "night" : "nights"}`,
-    },
+    { Icon: Moon, text: data.duration },
+    { Icon: Binoculars, text: data.safaris },
     {
       Icon: Users,
       text: `Up to ${data.maxParticipants} ${data.maxParticipants === 1 ? "guest" : "guests"}`,
@@ -101,6 +106,18 @@ export default function DepartureCard({
           )}
         </h3>
 
+        {onListing && data.tagline && (
+          <p className="text-[17px] leading-[1.6] text-charcoal">
+            {data.tagline}
+          </p>
+        )}
+
+        {data.bookBy && (
+          <p className="-mt-2 text-[15px] font-medium text-rust">
+            Book by {data.bookBy}
+          </p>
+        )}
+
         <ul className="flex flex-wrap gap-x-[22px] gap-y-2.5 text-[15px] text-smoke">
           {facts.map(({ Icon, text }) => (
             <li key={text} className="inline-flex items-center gap-1.5">
@@ -115,9 +132,25 @@ export default function DepartureCard({
           ))}
         </ul>
 
+        {data.soldOut && data.waitlistHref && (
+          <div className="mt-auto flex flex-wrap items-center justify-end gap-3 border-t border-charcoal/10 pt-6">
+            <a
+              href={data.waitlistHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Join the waitlist for ${data.destinationName}, ${data.dates} (opens WhatsApp)`}
+              className={buttonOutlineSmall}
+            >
+              Join the waitlist
+            </a>
+          </div>
+        )}
+
         {!data.soldOut && (
           <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-charcoal/10 pt-6">
-            <span className="text-[15px] text-olive-dark">Seats open</span>
+            <span className="text-[15px] text-olive-dark">
+              Limited seats, first come, first served
+            </span>
             <a
               href={holdHref}
               onClick={onHold}

@@ -20,12 +20,14 @@ import * as fs from "fs/promises";
 import * as path from "path";
 import * as readline from "readline";
 import { stdin as input, stdout as output } from "process";
-import { COUNTRY_ORDER } from "../lib/expeditions";
+import { COUNTRY_ORDER, HIGHLIGHT_ICONS } from "../lib/expeditions";
 import type {
   Departure,
   DepartureStatus,
   Destination,
   DestinationPage,
+  Highlight,
+  HighlightIcon,
 } from "../lib/expeditions";
 import {
   researchDestination,
@@ -197,8 +199,15 @@ async function main() {
       'Full location for title, h1 and breadcrumb, e.g. "Panna, Madhya Pradesh":',
       r?.fullLocation,
     );
-    const summary = await askRequired(
-      'Card summary, e.g. "3 nights / 4 days · 6 safaris · Price on enquiry (twin sharing). Limited seats, first come, first served.":',
+    const tagline = await askRequired(
+      'Card tagline, one sentence, e.g. "A quiet tiger reserve on the Ken river, and one of Indian conservation\'s great comeback stories.":',
+    );
+    const safaris = Number(
+      await askValid(
+        "Safaris included (departures can override this):",
+        (s) => /^[1-9]\d*$/.test(s),
+        "A whole number.",
+      ),
     );
 
     console.log("\n— Images (res.cloudinary.com URLs)");
@@ -251,7 +260,7 @@ async function main() {
     const goodToKnow = await askList("Good to know");
     const facts = (
       await askPairs(
-        "Essentials card facts, Duration and Safaris first, e.g. Duration | 3 nights, 4 days, then Accommodation | Single (dates, group and pricing are added by the page)",
+        "Essentials card facts, e.g. Accommodation | Single room, Nearest airport | Khajuraho (HJR) (dates, duration, safaris, group and price are added by the page)",
       )
     ).map(([label, value]) => ({ label, value }));
     const price = await askRequired(
@@ -341,6 +350,21 @@ async function main() {
       const seasonNote = await ask(
         "Season note for the dates card (Enter to skip):",
       );
+      const depSafaris = await askValid(
+        `Safaris on this departure (Enter for ${safaris}):`,
+        (s) => /^[1-9]\d*$/.test(s),
+        "A whole number.",
+        String(safaris),
+      );
+      const onRequest = await ask(
+        "Extra safaris available on request (Enter to skip):",
+      );
+      const bookBy = await askValid(
+        "Book by date, YYYY-MM-DD (Enter to skip):",
+        (s) => s === "-" || (isISODate(s) && s < startDate),
+        "Use a real YYYY-MM-DD date before the start date.",
+        "-",
+      );
       const ids = new Set(departures.map((d) => d.id));
       const id = await askValid(
         "Departure id (page anchor):",
@@ -355,7 +379,16 @@ async function main() {
         status,
         maxParticipants,
         ...(seasonNote ? { seasonNote } : {}),
+        ...(Number(depSafaris) !== safaris ? { safaris: Number(depSafaris) } : {}),
+        ...(/^[1-9]\d*$/.test(onRequest)
+          ? { safarisOnRequest: Number(onRequest) }
+          : {}),
+        ...(bookBy !== "-" ? { bookBy } : {}),
       });
+      if (Number(depSafaris) !== safaris)
+        console.log(
+          "  This departure differs from the default. If its days differ too, add its own `itinerary` in lib/destinations.json.",
+        );
       if (!(await askYesNo("Add another departure?", false))) break;
     }
 
@@ -369,7 +402,8 @@ async function main() {
           name,
           country,
           fullLocation,
-          summary,
+          tagline,
+          safaris,
           itinerary,
           included,
           notIncluded,
@@ -380,9 +414,13 @@ async function main() {
         },
         toneExamples: existing.map((d) => ({
           name: d.name,
-          intro: d.page.intro,
-          why: d.page.why,
-          howTheDaysRun: d.page.howTheDaysRun,
+          intro: [d.page.hero.lead, ...d.page.overview.paragraphs],
+          why: d.highlights.map((h) => `${h.title}. ${h.text}`),
+          howTheDaysRun: [
+            d.page.journey.first.text,
+            d.page.journey.middle.text,
+            d.page.journey.last.text,
+          ],
         })),
       });
     } catch (err) {
@@ -391,30 +429,116 @@ async function main() {
       );
     }
     const metaLead = await askRequired(
-      'Meta description lead, ~100 chars, e.g. "A 4-day wildlife photography expedition in Panna, Madhya Pradesh, with 6 safaris and in-field guidance.":',
+      'Meta description lead, ~100 chars, no trip length (it varies by departure), e.g. "A safari and photography expedition in Panna, Madhya Pradesh, with in-field guidance.":',
       copy?.metaLead,
     );
     if (metaLead.length > 110)
       console.log(
         "  Note: the next-departure line is appended; keep the lead under ~110 characters.",
       );
-    const heroLine = await askRequired(
-      'Hero line, e.g. "3 nights / 4 days · 6 safaris · Limited seats · Price on enquiry (twin sharing)":',
-      copy?.heroLine,
+    if (copy?.why?.length) {
+      console.log(`\nResearch notes on ${name}, for the highlights below:`);
+      copy.why.forEach((p) => console.log(`  ${p}`));
+    }
+    const arriveVia = await askRequired(
+      'Arrive via, the town or airport guests travel to, e.g. "Khajuraho":',
     );
-    const intro = await askList("Intro paragraphs", copy?.intro);
-    const why = await askList(`"Why ${name}" paragraphs`, copy?.why);
-    const howTheDaysRun = await askList(
-      '"How the days run" paragraphs',
-      copy?.howTheDaysRun,
+
+    console.log("\n— Hero");
+    const heroImage = await askValid(
+      "Hero photograph URL:",
+      isCloudinary,
+      "Must be an https://res.cloudinary.com/ URL.",
+      image,
     );
+    const heroAlt = await askRequired("Hero alt text:", imageAlt);
+    const heroPosition = await askRequired(
+      'Hero crop focus (CSS object-position), e.g. "50% 72%":',
+      "50% 50%",
+    );
+    const heroCredit = await askRequired(
+      'Hero caption, before "Photograph by Tarang Hirani", e.g. "Sunset over the Ken, Panna":',
+    );
+    const heroLead = await askRequired(
+      "Hero lead, one sentence under the title:",
+    );
+
+    console.log("\n— Overview");
+    const overviewHeading = await askRequired(
+      'Overview heading, plain part, e.g. "When the forest is dry,":',
+    );
+    const overviewItalic = await askRequired(
+      'Overview heading, italic part, e.g. "everything comes to the river.":',
+    );
+    const overviewParagraphs = await askList(
+      "Overview paragraphs (two short ones)",
+      copy?.intro,
+    );
+    const expectLead = await askRequired(
+      '"What can you expect?" lead line:',
+    );
+    const expectItems = await askList('"What can you expect?" bullets');
+
+    console.log("\n— The shape of the journey (labels come from the dates)");
+    const step = async (which: string) => ({
+      title: await askRequired(`${which} title:`),
+      text: await askRequired(`${which} text:`),
+    });
+    const journey = {
+      first: await step("Arrival day"),
+      middle: await step("The days between"),
+      last: await step("Last day"),
+    };
+    const dayRhythm = (
+      await askPairs('"A day in the forest" times, e.g. 6:00 | Morning safari')
+    ).map(([time, label]) => ({ time, label }));
+
+    console.log("\n— Photography band");
+    const cameraHeading = await askRequired(
+      "Heading, plain part:",
+      "Help with your camera,",
+    );
+    const cameraItalic = await askRequired(
+      "Heading, italic part:",
+      "when you want it.",
+    );
+    const cameraLead = await askRequired("Lead line:");
+    const cameraItems = await askList("Bullets");
+    const cameraImage = await askValid(
+      "Photograph URL:",
+      isCloudinary,
+      "Must be an https://res.cloudinary.com/ URL.",
+      image,
+    );
+    const cameraAlt = await askRequired("Photograph alt text:", imageAlt);
+    const cameraCaption = await askRequired(
+      'Caption, before "Photograph by Tarang Hirani":',
+    );
+    const closing = await askRequired(
+      'Closing band heading, e.g. "Meet the Ken in April.":',
+    );
+
+    console.log("\n— Highlights: exactly 4 cards");
+    const highlights: Highlight[] = [];
+    while (highlights.length < 4) {
+      const n = highlights.length + 1;
+      const icon = await askChoice(
+        `Highlight ${n} icon (number):`,
+        HIGHLIGHT_ICONS,
+      );
+      const title = await askRequired(`Highlight ${n} title:`);
+      const text = await askRequired(`Highlight ${n} text (one or two lines):`);
+      highlights.push({ icon: icon as HighlightIcon, title, text });
+    }
 
     const entry: Destination = {
       slug,
       name,
       country,
       location,
-      summary,
+      tagline,
+      safaris,
+      highlights,
       image,
       imageAlt,
       departures,
@@ -422,10 +546,32 @@ async function main() {
         fullLocation,
         metaLead,
         ogImage,
-        heroLine,
-        intro,
-        why,
-        howTheDaysRun,
+        arriveVia,
+        hero: {
+          image: heroImage,
+          alt: heroAlt,
+          position: heroPosition,
+          credit: heroCredit,
+          lead: heroLead,
+        },
+        overview: {
+          heading: overviewHeading,
+          headingItalic: overviewItalic,
+          paragraphs: overviewParagraphs,
+        },
+        expect: { lead: expectLead, items: expectItems },
+        journey,
+        dayRhythm,
+        camera: {
+          heading: cameraHeading,
+          headingItalic: cameraItalic,
+          lead: cameraLead,
+          items: cameraItems,
+          image: cameraImage,
+          alt: cameraAlt,
+          caption: cameraCaption,
+        },
+        closing,
         itinerary,
         included,
         notIncluded,

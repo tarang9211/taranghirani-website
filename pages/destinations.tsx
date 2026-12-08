@@ -3,9 +3,8 @@
 // Chain: country -> parks (destinations) -> experiences (departures) ->
 // reviews (testimonials linked to a park by workshopHref).
 //
-// Left out until the data exists (see the handoff's missing-data log): trip
-// names, booking deadlines, the waitlist target, "Something Special", the
-// Asili Private band, "What every expedition keeps" and the questions list.
+// Left out until the data exists: "Something Special" and the Asili Private
+// band.
 
 import Link from "next/link";
 import {
@@ -22,6 +21,7 @@ import PageMeta from "../components/PageMeta";
 import FadeIn from "../components/FadeIn";
 import HeroImage from "../components/ui/HeroImage";
 import FieldNotes from "../components/home-v2/FieldNotes";
+import LeafAccordion from "../components/expeditions/LeafAccordion";
 import EnquireSection from "../components/home-v2/EnquireSection";
 import DepartureCard, {
   DepartureCardData,
@@ -38,9 +38,13 @@ import { ORGANIZATION_REF, SITE_URL } from "../lib/constants";
 import {
   DESTINATIONS,
   activeDestinations,
-  formatDateRangeLong,
-  tripNights,
+  bookByLabel,
+  formatDateRange,
+  formatDuration,
+  formatSafaris,
+  todayISO,
   visibleDepartures,
+  waitlistHref,
 } from "../lib/expeditions";
 
 import { featuredTestimonials } from "../lib/testimonials";
@@ -106,6 +110,18 @@ const PROMISES = [
   },
 ];
 
+// "Questions we hear most". Static copy, approved 7 Dec 2026.
+const FAQ = [
+  {
+    q: "Who is this trip for?",
+    a: "All wildlife enthusiasts, nature enthusiasts, and photographers looking to hone their fieldcraft are welcome.",
+  },
+  {
+    q: "How many guests per trip?",
+    a: "Small groups, limited to between 3 and 6 participants.",
+  },
+];
+
 interface Props {
   seasonTitle: string;
   departures: DepartureCardData[];
@@ -125,6 +141,7 @@ function seasonTitle(years: number[]): string {
 
 export async function getStaticProps(): Promise<{ props: Props }> {
   const active = activeDestinations();
+  const today = todayISO();
 
   const departures = active
     .flatMap((d) =>
@@ -134,11 +151,19 @@ export async function getStaticProps(): Promise<{ props: Props }> {
           id: dep.id,
           destinationName: d.name,
           ...(d.tripName ? { tripName: d.tripName } : {}),
+          tagline: d.tagline,
           destinationSlug: d.slug,
-          dates: formatDateRangeLong(dep),
-          nights: tripNights(dep),
+          dates: formatDateRange(dep),
+          duration: formatDuration(dep),
+          safaris: formatSafaris(dep, d),
           maxParticipants: dep.maxParticipants,
           soldOut: dep.status === "sold-out",
+          ...(bookByLabel(dep, today)
+            ? { bookBy: bookByLabel(dep, today) }
+            : {}),
+          ...(dep.status === "sold-out"
+            ? { waitlistHref: waitlistHref(d, dep) }
+            : {}),
         },
       })),
     )
@@ -189,6 +214,16 @@ export default function ExpeditionsPage({
     image: OG_IMAGE,
   };
 
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
+  };
+
   return (
     <div className="bg-paper text-charcoal">
       <PageMeta
@@ -199,6 +234,10 @@ export default function ExpeditionsPage({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         />
       </PageMeta>
 
@@ -359,8 +398,27 @@ export default function ExpeditionsPage({
         </div>
       </section>
 
-      <FieldNotes />
-      <EnquireSection source="workshops" />
+      {/* QUESTIONS WE HEAR MOST */}
+      <section
+        aria-labelledby="faq-heading"
+        className="border-t border-charcoal/10 bg-paper"
+      >
+        <div className="mx-auto grid w-full max-w-[1360px] gap-10 px-6 py-24 md:px-10 md:py-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16">
+          <h2 id="faq-heading" className={sectionHeading}>
+            Questions we hear most
+          </h2>
+          <div className="border-t border-charcoal/10">
+            {FAQ.map(({ q, a }) => (
+              <LeafAccordion key={q} title={q}>
+                <p>{a}</p>
+              </LeafAccordion>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <FieldNotes tone="olive" />
+      <EnquireSection source="workshops" tone="olive" />
     </div>
   );
 }

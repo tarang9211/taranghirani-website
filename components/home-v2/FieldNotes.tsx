@@ -2,11 +2,18 @@ import { FormEvent, useId } from "react";
 import Link from "next/link";
 import FadeIn from "../FadeIn";
 import { useSubscribe } from "../EmailSignup";
-import { Arrow, buttonSolidOnLight } from "../ui/cta";
+import { Arrow, buttonSolidOnLight, focusDual } from "../ui/cta";
 import { container, focusLight, textCta } from "./styles";
 
 // Newsletter signup. Same Kit route as the footer (/api/subscribe).
-export default function FieldNotes() {
+// "olive" on the expeditions pages; the footer signup keeps the default.
+export default function FieldNotes({
+  tone = "default",
+}: {
+  tone?: "default" | "olive";
+} = {}) {
+  const olive = tone === "olive";
+  const focus = olive ? focusDual : focusLight;
   const { status, subscribe } = useSubscribe();
   const inputId = useId();
   const loading = status === "loading";
@@ -34,7 +41,7 @@ export default function FieldNotes() {
             One photograph and one story from the field, every Monday morning.
             Unsubscribe whenever you like.
           </p>
-          <Link href="/blog" className={`${textCta} self-start text-charcoal hover:text-bark ${focusLight}`}>
+          <Link href="/blog" className={`${textCta} self-start text-charcoal ${olive ? "hover:text-olive-dark" : "hover:text-bark"} ${focus}`}>
             Read the field notes <Arrow />
           </Link>
         </FadeIn>
@@ -62,13 +69,13 @@ export default function FieldNotes() {
                   autoComplete="email"
                   placeholder="you@example.com"
                   disabled={loading}
-                  className="h-[54px] border border-charcoal/20 bg-white px-4 text-base text-charcoal placeholder:text-smoke focus:border-charcoal focus:outline-none focus:ring-1 focus:ring-charcoal disabled:opacity-50"
+                  className={`h-[54px] border bg-white px-4 text-base text-charcoal placeholder:text-smoke focus:border-charcoal disabled:opacity-50 ${olive ? `border-charcoal/50 ${focusDual}` : "border-charcoal/20 focus:outline-none focus:ring-1 focus:ring-charcoal"}`}
                 />
               </div>
               <button
                 type="submit"
                 disabled={loading}
-                className={`${buttonSolidOnLight} h-[54px] !py-0 disabled:opacity-50 ${focusLight}`}
+                className={`${buttonSolidOnLight} h-[54px] !py-0 disabled:opacity-50 ${olive ? "hover:!border-olive-dark hover:!bg-olive-dark" : ""} ${focus}`}
               >
                 {loading ? (
                   "Subscribing…"

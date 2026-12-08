@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/router";
@@ -51,15 +51,78 @@ const getCtaClasses = (scrolled: boolean) =>
     scrolled ? "text-charcoal" : "text-sage"
   }`;
 
-const Navbar: React.FC = () => {
+// Past the page's hero, scrolling down slides the bar away and scrolling up
+// (or keyboard focus inside it) brings it back. It publishes its visible
+// height as --nav-offset on <html> so sticky elements can sit beneath it.
+function useHideOnScroll(
+  enabled: boolean,
+  navRef: React.RefObject<HTMLElement | null>,
+  pinned: boolean,
+) {
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    if (!enabled) {
+      setHidden(false);
+      return;
+    }
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const hero = document.querySelector("main header");
+      const heroEnd = hero
+        ? hero.getBoundingClientRect().bottom + y
+        : window.innerHeight;
+      if (y < lastY || y <= heroEnd) setHidden(false);
+      else if (y > lastY + 4) setHidden(true);
+      lastY = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [enabled]);
+
+  const isHidden = enabled && hidden && !pinned;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const nav = navRef.current;
+    if (!enabled || !nav) {
+      root.style.removeProperty("--nav-offset");
+      return;
+    }
+    const update = () =>
+      root.style.setProperty(
+        "--nav-offset",
+        isHidden ? "0px" : `${nav.offsetHeight}px`,
+      );
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(nav);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--nav-offset");
+    };
+  }, [enabled, isHidden, navRef]);
+
+  return { hidden: isHidden, show: () => setHidden(false) };
+}
+
+const Navbar: React.FC<{ hideOnScroll?: boolean }> = ({
+  hideOnScroll = false,
+}) => {
   // asPath, not pathname: on dynamic routes pathname is the template
   // ("/destinations/[slug]"), which would never match a destination link.
   const router = useRouter();
   const pathname = router.asPath.split(/[?#]/)[0];
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+  const { hidden, show } = useHideOnScroll(hideOnScroll, navRef, mobileOpen);
   // Pages that open on a full-bleed photograph: the bar starts transparent.
-  const overHero = pathname === "/" || pathname === "/testimonials";
+  const overHero =
+    pathname === "/" ||
+    pathname === "/testimonials" ||
+    router.pathname === "/destinations/[slug]";
 
   useEffect(() => {
     if (!overHero) {
@@ -98,7 +161,11 @@ const Navbar: React.FC = () => {
 
   return (
     <nav
-      className={`fixed top-0 z-50 w-full transition-all duration-500 ${
+      ref={navRef}
+      onFocusCapture={show}
+      className={`fixed top-0 z-50 w-full transition-all duration-500 motion-reduce:transition-none ${
+        hidden ? "-translate-y-full" : "translate-y-0"
+      } ${
         pathname === "/testimonials" ? "animate-fade-in motion-reduce:animate-none" : ""
       } ${
         scrolled || mobileOpen
