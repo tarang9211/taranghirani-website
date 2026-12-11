@@ -20,8 +20,6 @@ import { focusDual } from "../../components/expeditions/styles";
 import {
   EMAIL,
   EMAIL_MAILTO,
-  FOUNDER_ID,
-  FOUNDER_NAME,
   ORGANIZATION_REF,
   PHONE_NUMBER_DISPLAY,
   SITE_URL,
@@ -218,20 +216,20 @@ export default function DestinationExpeditionPage({
     );
 
   const { event } = page;
-  // One schema.org Event per visible departure, each with its own identity.
-  const eventsJsonLd = departures.map((dep) => ({
+  // One schema.org TouristTrip per page: the itinerary, the provider and one
+  // Offer per open departure. No price; it is on enquiry.
+  const itineraryDays = primary?.itinerary ?? page.itinerary;
+  const tripJsonLd = {
     "@context": "https://schema.org",
-    "@type": "Event",
-    "@id": `${pageUrl}#${dep.id}`,
-    name: `${productName(name)}, ${formatDateRange(dep)}`,
-    description: dep.seasonNote ?? pageDescription,
-    startDate: `${dep.startDate}T${event.startTime}`,
-    endDate: `${dep.endDate}T${event.endTime}`,
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    eventStatus: "https://schema.org/EventScheduled",
-    maximumAttendeeCapacity: dep.maxParticipants,
+    "@type": "TouristTrip",
+    "@id": `${pageUrl}#trip`,
+    name: productName(name),
+    description: pageDescription,
     image: page.ogImage,
-    url: `${pageUrl}#${dep.id}`,
+    url: pageUrl,
+    provider: ORGANIZATION_REF,
+    // Matches the "Who is this for?" copy on the page.
+    touristType: ["Wildlife photographers", "Wildlife enthusiasts"],
     location: {
       "@type": "Place",
       name: event.placeName,
@@ -247,16 +245,30 @@ export default function DestinationExpeditionPage({
         longitude: event.longitude,
       },
     },
-    organizer: ORGANIZATION_REF,
-    // The founder leads every trip in person.
-    performer: { "@type": "Person", "@id": FOUNDER_ID, name: FOUNDER_NAME },
-    offers: {
-      "@type": "Offer",
-      availability: "https://schema.org/LimitedAvailability",
-      url: `${pageUrl}#${dep.id}`,
-      validFrom: event.enquiriesOpen,
+    itinerary: {
+      "@type": "ItemList",
+      numberOfItems: itineraryDays.length,
+      itemListElement: itineraryDays.map((d, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: `${d.day}: ${d.title}`,
+        description: d.items.map((it) => it.text.replace(/\.$/, "")).join(". ") + ".",
+      })),
     },
-  }));
+    ...(departures.length > 0
+      ? {
+          offers: departures.map((dep) => ({
+            "@type": "Offer",
+            name: `${productName(name)}, ${formatDateRange(dep)}`,
+            availability: "https://schema.org/LimitedAvailability",
+            url: `${pageUrl}#${dep.id}`,
+            validFrom: event.enquiriesOpen,
+            availabilityStarts: `${dep.startDate}T${event.startTime}`,
+            availabilityEnds: `${dep.endDate}T${event.endTime}`,
+          })),
+        }
+      : {}),
+  };
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
@@ -340,7 +352,7 @@ export default function DestinationExpeditionPage({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: jsonLdGraph([...eventsJsonLd, breadcrumbJsonLd]),
+            __html: jsonLdGraph([tripJsonLd, breadcrumbJsonLd]),
           }}
         />
       </PageMeta>
