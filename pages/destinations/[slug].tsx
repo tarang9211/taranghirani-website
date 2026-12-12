@@ -219,6 +219,23 @@ export default function DestinationExpeditionPage({
   // One schema.org TouristTrip per page: the itinerary, the provider and one
   // Offer per open departure. No price; it is on enquiry.
   const itineraryDays = primary?.itinerary ?? page.itinerary;
+  // The park. TouristTrip has no `location`, so each Offer carries it as
+  // areaServed.
+  const place = {
+    "@type": "Place",
+    name: event.placeName,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: event.addressLocality,
+      addressRegion: event.addressRegion,
+      addressCountry: event.addressCountry,
+    },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: event.latitude,
+      longitude: event.longitude,
+    },
+  };
   const tripJsonLd = {
     "@context": "https://schema.org",
     "@type": "TouristTrip",
@@ -230,21 +247,6 @@ export default function DestinationExpeditionPage({
     provider: ORGANIZATION_REF,
     // Matches the "Who is this for?" copy on the page.
     touristType: ["Wildlife photographers", "Wildlife enthusiasts"],
-    location: {
-      "@type": "Place",
-      name: event.placeName,
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: event.addressLocality,
-        addressRegion: event.addressRegion,
-        addressCountry: event.addressCountry,
-      },
-      geo: {
-        "@type": "GeoCoordinates",
-        latitude: event.latitude,
-        longitude: event.longitude,
-      },
-    },
     itinerary: {
       "@type": "ItemList",
       numberOfItems: itineraryDays.length,
@@ -263,6 +265,7 @@ export default function DestinationExpeditionPage({
             availability: "https://schema.org/LimitedAvailability",
             url: `${pageUrl}#${dep.id}`,
             validFrom: event.enquiriesOpen,
+            areaServed: place,
             availabilityStarts: `${dep.startDate}T${event.startTime}`,
             availabilityEnds: `${dep.endDate}T${event.endTime}`,
           })),
