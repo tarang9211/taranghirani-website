@@ -428,6 +428,12 @@ async function main() {
         `  Copy suggestions failed, continuing without them: ${err instanceof Error ? err.message : err}`,
       );
     }
+    const seoTitle = await askValid(
+      "Page title for search results, keyword first, brand included, 60 characters at most:",
+      (v) => v.length <= 60,
+      "Keep it to 60 characters or fewer.",
+      `${name} Tiger Safari & Photography Tour | Asili Safaris`,
+    );
     const metaLead = await askRequired(
       'Meta description lead, ~100 chars, no trip length (it varies by departure), e.g. "A safari and photography expedition in Panna, Madhya Pradesh, with in-field guidance.":',
       copy?.metaLead,
@@ -544,6 +550,7 @@ async function main() {
       departures,
       page: {
         fullLocation,
+        seoTitle,
         metaLead,
         ogImage,
         arriveVia,

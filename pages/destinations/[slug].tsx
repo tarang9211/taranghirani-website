@@ -198,7 +198,7 @@ export default function DestinationExpeditionPage({
   const seatsNote = "Seats open";
 
   const pageUrl = `${SITE_URL}/destinations/${dest.slug}`;
-  const pageTitle = productName(name);
+  const pageTitle = page.seoTitle;
   const pageDescription =
     page.metaLead +
     (open ? ` Next departure: ${formatDateRange(open)}.` : "") +

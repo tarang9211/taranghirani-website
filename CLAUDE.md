@@ -44,6 +44,7 @@ pages/
 
 - Data lives in `lib/destinations.json`, typed and read through `lib/expeditions.ts`. Every entry renders at `/destinations/<slug>` via the shared template `pages/destinations/[slug].tsx`.
 - Add a destination with `yarn destination:add` (guided prompts). Real trip details only. New dates for an existing destination: edit its `departures` directly; retire a trip with `"status": "expired"`.
+- Each destination's `page.seoTitle` is its full `<title>` (also og:title): keyword first, brand included, 60 characters at most, e.g. `Panna Tiger Safari & Photography Tour | Asili Safaris`. Keep `page.metaLead` on the same keyword.
 - After adding run `yarn build` and commit the regenerated `public/sitemap*.xml` with the data file.
 
 ### Shell Commands
