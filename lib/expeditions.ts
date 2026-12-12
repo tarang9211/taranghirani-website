@@ -143,7 +143,8 @@ export interface DestinationPage {
   price: string;
   // Suggested routing. Kept for the itinerary; not shown on the page.
   gettingThere?: { intro: string; routes: { label: string; text: string }[] };
-  // schema.org Event details. Times carry the local UTC offset.
+  // schema.org TouristTrip location and offer timing. Times carry the local
+  // UTC offset.
   event: {
     startTime: string; // "12:15:00+05:30", Day 1 arrival
     endTime: string; // "11:30:00+05:30", last-day transfer
