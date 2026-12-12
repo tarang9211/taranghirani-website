@@ -104,6 +104,10 @@ export interface JourneyStep {
 // Copy for /destinations/<slug>.
 export interface DestinationPage {
   fullLocation: string; // "Panna, Madhya Pradesh" — title, h1, breadcrumb
+  // Full <title>, brand included, keyword first and 60 characters at most:
+  // "Panna Tiger Safari & Photography Tour | Asili Safaris". Also og:title
+  // and twitter:title. The on-page heading and schema names are separate.
+  seoTitle: string;
   metaLead: string; // meta description, before the next-departure line
   ogImage: string;
   // Town or airport guests travel to ("Khajuraho"), for the key facts.
